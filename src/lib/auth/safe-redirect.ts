@@ -23,6 +23,14 @@ const ALLOWED_EXACT_PATHS = new Set([
   "/dashboard",
 ]);
 
+// Whole areas of the app a sign-in may return to. Unlike the exact paths
+// above these keep their query string: a filtered list or a "message this
+// person" link is meaningless without it.
+const ALLOWED_AREAS = [
+  "/workspace", "/admin", "/opportunities", "/jobs", "/events", "/services",
+  "/organisations", "/sports", "/people", "/claim", "/a",
+];
+
 // Validates a `?next=` post-login redirect target end to end: same-origin,
 // path-only, AND matching one of SportFo's actual registration routes --
 // not just "any internal path." Anything absent, malformed, or not one of
@@ -36,15 +44,21 @@ export function resolveSafeNextPath(next: string | null | undefined): string | n
   if (!next || !next.startsWith("/") || next.startsWith("//")) return null;
 
   let pathname: string;
+  let search: string;
   try {
     const url = new URL(next, SAFE_ORIGIN);
     if (url.origin !== SAFE_ORIGIN) return null;
     pathname = url.pathname;
+    search = url.search;
   } catch {
     return null;
   }
 
   if (ALLOWED_EXACT_PATHS.has(pathname)) return pathname;
+
+  if (ALLOWED_AREAS.some((area) => pathname === area || pathname.startsWith(`${area}/`))) {
+    return pathname + search;
+  }
 
   const registerMatch = pathname.match(/^\/register\/([^/]+)$/);
   if (registerMatch && getRegistrationCategoryBySlug(registerMatch[1])) {

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { TFunc } from "@/i18n/dictionary";
 
 // Licensed local stock already in public/images/** (see Hero.tsx in
@@ -13,16 +14,13 @@ const CARD_IMAGES = {
   courses: "/images/profile-banner-track.jpg",
 } as const;
 
-// Neither a jobs marketplace, an events/trials system, nor a courses
-// catalog exists in this app yet (only /, /auth, /athlete/register,
-// /athlete/profile, /athletes, /a/[slug] are real routes). Every button
-// below is deliberately a plain, handler-less <button> -- visually ready,
-// safely inert -- for a CTA with no real destination yet.
-function InertButton({
+function CardLink({
+  href,
   label,
   variant,
   size = "md",
 }: {
+  href: string;
   label: string;
   variant: "primary" | "secondary";
   size?: "md" | "sm";
@@ -32,9 +30,9 @@ function InertButton({
   const secondary = `rounded border border-stitch-navy/30 ${padding} font-semibold whitespace-nowrap text-stitch-navy transition-colors hover:bg-stitch-navy/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stitch-navy focus-visible:ring-offset-2`;
 
   return (
-    <button type="button" className={variant === "primary" ? primary : secondary}>
+    <Link href={href} className={variant === "primary" ? primary : secondary}>
       {label}
-    </button>
+    </Link>
   );
 }
 
@@ -71,14 +69,14 @@ export function OpportunitiesSection({ t }: { t: TFunc }) {
                 {t("home.opportunities.events.categories")}
               </p>
               {/* flex-wrap (was flex-nowrap): each button is deliberately
-                  whitespace-nowrap (see InertButton) so its own label never
+                  whitespace-nowrap (see CardLink) so its own label never
                   breaks mid-phrase -- but two such buttons side by side in
                   a nowrap row will overflow the card in a language whose
                   CTA text runs longer than English. Wrapping the row lets
                   the second button drop below the first instead. */}
               <div className="mt-auto flex flex-wrap gap-3 pt-6">
-                <InertButton label={t("home.opportunities.events.postCta")} variant="primary" size="sm" />
-                <InertButton label={t("home.opportunities.events.cta")} variant="secondary" size="sm" />
+                <CardLink href="/workspace/organisations" label={t("home.opportunities.events.postCta")} variant="primary" size="sm" />
+                <CardLink href="/events" label={t("home.opportunities.events.cta")} variant="secondary" size="sm" />
               </div>
             </div>
           </div>
@@ -99,8 +97,8 @@ export function OpportunitiesSection({ t }: { t: TFunc }) {
                 {t("home.opportunities.jobs.categories")}
               </p>
               <div className="mt-auto flex flex-wrap gap-3 pt-6">
-                <InertButton label={t("home.opportunities.jobs.postJob")} variant="primary" />
-                <InertButton label={t("home.opportunities.jobs.viewAll")} variant="secondary" />
+                <CardLink href="/workspace/organisations" label={t("home.opportunities.jobs.postJob")} variant="primary" />
+                <CardLink href="/jobs" label={t("home.opportunities.jobs.viewAll")} variant="secondary" />
               </div>
             </div>
           </div>
@@ -121,14 +119,13 @@ export function OpportunitiesSection({ t }: { t: TFunc }) {
                 {t("home.opportunities.courses.description")}
               </p>
               {/* flex-wrap (was flex-nowrap): each button is deliberately
-                  whitespace-nowrap (see InertButton) so its own label never
+                  whitespace-nowrap (see CardLink) so its own label never
                   breaks mid-phrase -- but two such buttons side by side in
                   a nowrap row will overflow the card in a language whose
                   CTA text runs longer than English. Wrapping the row lets
                   the second button drop below the first instead. */}
               <div className="mt-auto flex flex-wrap gap-3 pt-6">
-                <InertButton label={t("home.opportunities.courses.cta")} variant="primary" size="sm" />
-                <InertButton label={t("home.opportunities.courses.viewAll")} variant="secondary" size="sm" />
+                <CardLink href="/opportunities?type=course" label={t("home.opportunities.courses.cta")} variant="primary" size="sm" />
               </div>
             </div>
           </div>

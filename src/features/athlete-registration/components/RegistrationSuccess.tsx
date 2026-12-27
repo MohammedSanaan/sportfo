@@ -44,7 +44,7 @@ export function RegistrationSuccess({ sportfoId, isEditMode = false }: Registrat
           {isEditMode ? t("register.success.updatedMessage") : t("register.success.message")}
         </p>
         <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
-          <Link href="/dashboard" className="sm:w-auto">
+          <Link href="/workspace" className="sm:w-auto">
             <Button type="button" variant="primary">
               {t("register.success.viewDashboard")}
             </Button>

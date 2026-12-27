@@ -64,7 +64,7 @@ export function buildNav(access: Access): NavGroup[] {
 }
 
 export function isActivePath(pathname: string, href: string): boolean {
-  if (href === "/workspace") return pathname === "/workspace" || pathname === "/dashboard";
+  if (href === "/workspace") return pathname === "/workspace";
   if (href === "/admin/dashboard") return pathname.startsWith("/admin");
   return pathname === href || pathname.startsWith(`${href}/`);
 }

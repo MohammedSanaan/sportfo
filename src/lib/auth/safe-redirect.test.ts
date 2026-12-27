@@ -75,3 +75,15 @@ test("drops query/hash and validates on the pathname alone", () => {
   assert.equal(resolveSafeNextPath("/register/athlete?foo=bar"), "/register/athlete");
   assert.equal(resolveSafeNextPath("/register/athlete#section"), "/register/athlete");
 });
+
+test("returns to workspace and public areas with their query intact", () => {
+  assert.equal(resolveSafeNextPath("/workspace/messages/new?to=1&type=job"), "/workspace/messages/new?to=1&type=job");
+  assert.equal(resolveSafeNextPath("/events/state-meet"), "/events/state-meet");
+  assert.equal(resolveSafeNextPath("/claim/abc"), "/claim/abc");
+});
+
+test("area matching can't be escaped", () => {
+  assert.equal(resolveSafeNextPath("/workspacex"), null);
+  assert.equal(resolveSafeNextPath("/workspace/../api/health"), null);
+  assert.equal(resolveSafeNextPath("/\\evil.example/workspace"), null);
+});

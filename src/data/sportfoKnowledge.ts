@@ -37,7 +37,20 @@ export const SPORTFO_ROUTES: SportfoRoute[] = [
   { path: "/register/talent-analytics", label: "Register for Talent Discovery & Analytics", description: "For talent scouting and sports analytics roles." },
   { path: "/athletes", label: "Discover Athletes", description: "Public directory to search and filter athlete profiles by sport, location, and experience." },
   { path: "/athlete/profile", label: "Your Athlete Profile", description: "View and edit your own athlete profile.", requiresAuth: true },
-  { path: "/dashboard", label: "Athlete Dashboard", description: "Your personal SportFo dashboard: profile strength, stats, and platform activity.", requiresAuth: true },
+  { path: "/workspace", label: "Your Workspace", description: "Your signed-in home: next steps, calendar, messages, applications and everything you manage.", requiresAuth: true },
+  { path: "/workspace/journey", label: "Your Journey", description: "Record milestones, competitions and achievements, and ask for them to be verified.", requiresAuth: true },
+  { path: "/workspace/vault", label: "Your Documents", description: "Private storage for certificates and other documents, with control over who can see each one.", requiresAuth: true },
+  { path: "/workspace/verification", label: "Verification", description: "Submit evidence for a claim and follow its review.", requiresAuth: true },
+  { path: "/workspace/guardian", label: "Family and Consent", description: "Link a parent or guardian to an under-18 athlete, and give or withdraw consent for each purpose.", requiresAuth: true },
+  { path: "/workspace/applications", label: "Your Applications", description: "Track opportunity and job applications.", requiresAuth: true },
+  { path: "/workspace/organisations", label: "Your Organisations", description: "Register and manage an academy, school, club, company or other organisation.", requiresAuth: true },
+  { path: "/workspace/support", label: "Sponsorship and Support", description: "Find support programmes and track sponsorship.", requiresAuth: true },
+  { path: "/opportunities", label: "Opportunities", description: "Published trials, scholarships, sponsorships, camps and courses." },
+  { path: "/jobs", label: "Sports Jobs", description: "Published jobs in sport." },
+  { path: "/events", label: "Events", description: "Published competitions and events, with online registration." },
+  { path: "/services", label: "Professional Services", description: "Coaches, physiotherapists, nutritionists and other professionals you can send a request to." },
+  { path: "/organisations", label: "Organisations", description: "Directory of academies, schools, clubs and other organisations, with verification status." },
+  { path: "/sports", label: "Sports", description: "Browse the sports and disciplines SportFo covers." },
   { path: "/auth", label: "Sign In / Join SportFo", description: "Sign in or create an account by verifying your mobile number." },
   { path: "/stories", label: "Athlete Stories", description: "Real journeys from athletes building their future with SportFo." },
 ];
@@ -69,17 +82,21 @@ export const SPORTFO_KNOWLEDGE = {
 
   sports: `SportFo covers a wide range of sports across categories including Athletics, Team Sports, Combat Sports, Racquet & Paddle Sports, Water Sports, Adventure Sports, Winter Sports, Para Sports, Indian Indigenous Sports, Yoga & Wellness, and more. The specific sport a person plays is chosen from this catalog during athlete registration and can be browsed on the homepage's sports section.`,
 
-  opportunities: `The Opportunities section on the SportFo homepage describes three planned pillars: Events / Tournaments / Trials & Selections, Sports Jobs, and Courses & Certifications. IMPORTANT: as of now, the buttons for these (e.g. "View Opportunities", "Post a Job", "Explore Courses") are not yet wired up to a live jobs marketplace, events/trials system, or courses catalog -- there is no functioning opportunities feature to browse or apply through yet. If asked about opportunities, be honest that this is part of SportFo's vision and coming roadmap, not something live to use today, and instead point the person toward what IS live: creating a verified profile and being discoverable via /athletes.`,
+  opportunities: `Opportunities, jobs and events are live. Browse them at /opportunities, /jobs and /events; anyone can look, and signing in is needed to apply or register. Listings are posted by organisations and checked by the SportFo team before they are published. What is available changes daily, so never state that a specific listing exists; send the person to the page to look. Under-18s need a verified guardian to give consent before applying or registering. Online payment is not open yet.`,
 
   community: `SportFo's community spans everyone who shapes an athlete's journey: Sportsman/Athletes (including para athletes), Academies/Coaches & Parents, Performance Experts, Media & Creators, Sports Management & Legal, Event & Operations Staff, Sponsors & CSR, and Talent Discovery & Analytics professionals. Each has its own registration category (see userTypes above).`,
 
   registration: `To join SportFo, go to /register (or /register/[category] directly), choose the category that matches you, and fill in the category's form. The Athlete category has the fullest flow: personal details, sports information, achievements, and profile photo/setup. Other categories (Academy/Coach/Parent, Performance Expert, Media & Creator, Management & Legal, Event & Operations, Sponsor & CSR, Talent & Analytics) use a shorter, category-specific form. Registration pages are public to view, but you must sign in (mobile number verification at /auth) to actually save/submit -- if you're not signed in yet, the form will prompt you to verify your mobile number first, then bring you back to finish. On successful registration you receive a SportFo ID.`,
 
-  applications: `SportFo does not yet have a separate, distinct "application" system beyond registration -- registering for your category (see "registration" above) IS how you join SportFo today. There is no live jobs/events application pipeline yet (see "opportunities"). If someone asks how to "apply," guide them to register for the category that fits them.`,
+  applications: `Applying: open an opportunity or job, choose exactly which profile details and documents to share, and send. Track progress at /workspace/applications, where an application can also be withdrawn (which stops the organisation seeing shared documents). A service request sent to a professional is not a booking until both sides accept the terms. Joining SportFo itself is a registration, not an application (see "registration").`,
 
   discoverAthletes: `/athletes is SportFo's public athlete directory. Anyone can search and filter registered athlete profiles by sport, location, and experience. Individual athlete profiles are viewable at their public profile link.`,
 
-  dashboard: `Signed-in athletes have a personal Dashboard at /dashboard showing profile strength, stats, and activity. It's a separate, self-contained authenticated experience with its own layout.`,
+  dashboard: `Everyone who has signed in has a workspace at /workspace. It shows next steps, upcoming calendar dates and notifications, and links to profile, journey, goals, documents, verification, messages, applications and any organisations they manage.`,
+
+  safety: `Profiles of under-18s are private by default. A parent or guardian must link to the child's account and be verified by the SportFo team (a phone code alone is not proof), and then gives consent separately for each purpose, such as being discoverable, messaging or entering events. Consent can be withdrawn at any time. If someone describes a child at risk, tell them to contact Childline India on 1098 or emergency services on 112, and to use the Report button.`,
+
+  verification: `A verified badge applies only to the specific claim it sits on, such as one certificate or one organisation's registration. A SportFo ID is only an identifier: it is not verification, selection or endorsement. SportFo never predicts talent or gives athletes an overall score.`,
 
   authentication: `SportFo sign-in/join is done by verifying a mobile number at /auth -- no separate password-based account system.`,
 

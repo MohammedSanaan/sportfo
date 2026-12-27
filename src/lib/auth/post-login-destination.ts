@@ -1,7 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/supabase";
 import {
-  getProfileHrefForCategory,
   getRegistrationCategoryByType,
   type RegistrationCategoryConfig,
 } from "@/lib/registration/categories";
@@ -34,14 +33,8 @@ export interface PostLoginDestination {
 //      exactly how "add another role" (Community -> Performance Expert)
 //      is supposed to work.
 //   2. No next, but the account already has a *submitted* registration --
-//      never re-send them to a blank registration form. Athlete gets the
-//      new /dashboard (their real authenticated landing page -- My Profile
-//      inside the dashboard still points at /athlete/profile); the other 7
-//      categories don't have a dedicated dashboard yet, so they land back
-//      on their own (pre-filled, see /register/[category]/page.tsx)
-//      registration form, which doubles as their existing-registration
-//      summary. See getProfileHrefForCategory for the separate "My
-//      Profile" destination, which is intentionally NOT changed by this.
+//      /workspace, the role-aware home every category shares. Never back
+//      to a blank registration form.
 //   3. No next, and a registration was started but never submitted (a
 //      draft) -- resume it, rather than dropping them on the community
 //      section as if they'd never started.
@@ -104,12 +97,8 @@ export async function getPostLoginDestination(
   }
 
   if (submittedCategory) {
-    const destination =
-      submittedCategory.id === "athlete"
-        ? "/dashboard"
-        : getProfileHrefForCategory(submittedCategory);
     return {
-      destination,
+      destination: "/workspace",
       hasSubmittedRegistration: true,
       displayName: submitted?.display_name ?? null,
       sportfoId,
@@ -140,8 +129,12 @@ export async function getPostLoginDestination(
   }
 
   // Nothing started at all -- category selection, never an assumed Athlete.
+  // Parents and invited organisation staff use SportFo without registering
+  // a role of their own, so they go to their workspace instead.
+  const { data: access } = await supabase.rpc("get_my_access");
+  const { organisations, children } = (access ?? {}) as { organisations?: unknown[]; children?: number };
   return {
-    destination: "/#community",
+    destination: organisations?.length || children ? "/workspace" : "/#community",
     hasSubmittedRegistration: false,
     displayName: null,
     sportfoId,

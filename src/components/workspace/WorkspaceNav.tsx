@@ -109,7 +109,7 @@ export function BottomTabs({ groups }: { groups: NavGroup[] }) {
             <li key={entry.key}>
               <Link href={entry.href} aria-current={active ? "page" : undefined} className={cn("flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium", active ? "text-brand-700" : "text-ink-500")}>
                 <Icon aria-hidden strokeWidth={active ? 2.3 : 1.8} className="h-5 w-5" />
-                <span className="max-w-full truncate">{t(`workspace.nav.${entry.key}`)}</span>
+                <span className="max-w-full truncate">{t(`workspace.nav.tabs.${entry.key}`)}</span>
               </Link>
             </li>
           );

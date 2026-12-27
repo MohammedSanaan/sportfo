@@ -32,10 +32,10 @@ export function loadLocale(locale: Locale): Promise<void> {
       : load().then(
           (strings) => void loaded.set(locale, strings.default),
           (error) => {
-            // A dropped connection shouldn't blank the page: show English
-            // now and let the next switch or visit try again.
+            // A dropped connection shouldn't blank the page or retry in a
+            // loop: show English until the page is next loaded.
             console.error(`Could not load ${locale} strings:`, error);
-            pending.delete(locale);
+            loaded.set(locale, ENGLISH);
           },
         );
     pending.set(locale, promise);
