@@ -380,6 +380,84 @@ export type Database = {
         }
         Relationships: []
       }
+      calendar_entries: {
+        Row: {
+          all_day: boolean
+          created_at: string
+          ends_at: string | null
+          href: string | null
+          id: string
+          location: string | null
+          notes: string | null
+          source_id: string | null
+          source_type: string
+          starts_at: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          all_day?: boolean
+          created_at?: string
+          ends_at?: string | null
+          href?: string | null
+          id?: string
+          location?: string | null
+          notes?: string | null
+          source_id?: string | null
+          source_type: string
+          starts_at: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          all_day?: boolean
+          created_at?: string
+          ends_at?: string | null
+          href?: string | null
+          id?: string
+          location?: string | null
+          notes?: string | null
+          source_id?: string | null
+          source_type?: string
+          starts_at?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      contact_grants: {
+        Row: {
+          context_id: string
+          context_type: string
+          created_at: string
+          revoked_at: string | null
+          title: string
+          user_high: string
+          user_low: string
+        }
+        Insert: {
+          context_id: string
+          context_type: string
+          created_at?: string
+          revoked_at?: string | null
+          title: string
+          user_high: string
+          user_low: string
+        }
+        Update: {
+          context_id?: string
+          context_type?: string
+          created_at?: string
+          revoked_at?: string | null
+          title?: string
+          user_high?: string
+          user_low?: string
+        }
+        Relationships: []
+      }
       content_reports: {
         Row: {
           assigned_to: string | null
