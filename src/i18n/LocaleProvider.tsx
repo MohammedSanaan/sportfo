@@ -1,9 +1,9 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, startTransition, use, useContext, useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { LOCALE_COOKIE_NAME, type Locale } from "./config";
-import { translate } from "./dictionary";
+import { isLocaleLoaded, loadLocale, translate } from "./dictionary";
 
 interface LocaleContextValue {
   locale: Locale;
@@ -26,12 +26,13 @@ interface LocaleProviderProps {
 export function LocaleProvider({ initialLocale, children }: LocaleProviderProps) {
   const router = useRouter();
   const [locale, setLocaleState] = useState<Locale>(initialLocale);
+  if (!isLocaleLoaded(locale)) use(loadLocale(locale));
 
   const setLocale = useCallback(
     (next: Locale) => {
       // 1. Update the UI immediately for every client component reading
-      //    this context -- no waiting on a network round-trip.
-      setLocaleState(next);
+      //    this context, as soon as that language's strings have loaded.
+      void loadLocale(next).then(() => startTransition(() => setLocaleState(next)));
       // 2. Persist -- survives navigation, refresh, login, and logout (a
       //    cookie, not localStorage/React state, so Server Components can
       //    read it too).

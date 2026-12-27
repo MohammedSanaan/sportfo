@@ -1,17 +1,51 @@
 import { DEFAULT_LOCALE, type Locale } from "./config";
 import en, { type Dictionary } from "./translations/en";
-import hi from "./translations/hi";
-import kn from "./translations/kn";
-import ta from "./translations/ta";
-import te from "./translations/te";
-import ml from "./translations/ml";
 import { MODULE_STRINGS } from "./modules";
 
 export type { Dictionary };
 
 export type TFunc = (key: string, vars?: Record<string, string | number>) => string;
 
-const DICTIONARIES: Record<Locale, Dictionary> = { en, hi, kn, ta, te, ml };
+const ENGLISH: object = { ...en, ...MODULE_STRINGS };
+
+// English ships with the app because it is the fallback. Every other
+// language is fetched only by people reading in it, and must be loaded
+// (getServerLocale on the server, LocaleProvider on the client) before
+// translate() is called for it.
+const LOADERS: Partial<Record<Locale, () => Promise<{ default: object }>>> = {
+  hi: () => import("./locales/hi"),
+  kn: () => import("./locales/kn"),
+  ta: () => import("./locales/ta"),
+  te: () => import("./locales/te"),
+  ml: () => import("./locales/ml"),
+};
+const loaded = new Map<Locale, object>([[DEFAULT_LOCALE, ENGLISH]]);
+const pending = new Map<Locale, Promise<void>>();
+
+/** The same promise is returned every time, so it is safe to pass to React's use(). */
+export function loadLocale(locale: Locale): Promise<void> {
+  let promise = pending.get(locale);
+  if (!promise) {
+    const load = LOADERS[locale];
+    promise = !load
+      ? Promise.resolve()
+      : load().then(
+          (strings) => void loaded.set(locale, strings.default),
+          (error) => {
+            // A dropped connection shouldn't blank the page: show English
+            // now and let the next switch or visit try again.
+            console.error(`Could not load ${locale} strings:`, error);
+            pending.delete(locale);
+          },
+        );
+    pending.set(locale, promise);
+  }
+  return promise;
+}
+
+export function isLocaleLoaded(locale: Locale): boolean {
+  return loaded.has(locale);
+}
 
 function getAtPath(dict: object, path: string): unknown {
   return path.split(".").reduce<unknown>((node, segment) => {
@@ -37,22 +71,15 @@ export function translate(
   key: string,
   vars?: Record<string, string | number>,
 ): string {
-  const primary = getAtPath(DICTIONARIES[locale], key);
+  const primary = getAtPath(loaded.get(locale) ?? ENGLISH, key);
   if (typeof primary === "string") return interpolate(primary, vars);
 
-  const fallback = getAtPath(DICTIONARIES[DEFAULT_LOCALE], key);
+  const fallback = getAtPath(ENGLISH, key);
   if (typeof fallback === "string") return interpolate(fallback, vars);
-
-  const moduleString = getAtPath(MODULE_STRINGS, key);
-  if (typeof moduleString === "string") return interpolate(moduleString, vars);
 
   // Both the active locale and English are missing this key -- should only
   // happen for a typo'd key path during development. Never render
   // "undefined" or a blank string; the key path itself is at least visible
   // and debuggable.
   return key;
-}
-
-export function getDictionary(locale: Locale): Dictionary {
-  return DICTIONARIES[locale];
 }

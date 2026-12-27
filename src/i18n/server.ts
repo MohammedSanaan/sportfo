@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE_NAME, type Locale } from "./config";
-import { translate } from "./dictionary";
+import { loadLocale, translate } from "./dictionary";
 
 // Every Server Component that needs a translation reads the same cookie
 // this way -- there is no other source of truth for locale on the server,
@@ -9,7 +9,9 @@ import { translate } from "./dictionary";
 export async function getServerLocale(): Promise<Locale> {
   const store = await cookies();
   const value = store.get(LOCALE_COOKIE_NAME)?.value;
-  return isLocale(value) ? value : DEFAULT_LOCALE;
+  const locale = isLocale(value) ? value : DEFAULT_LOCALE;
+  await loadLocale(locale);
+  return locale;
 }
 
 export async function getServerTranslations() {
