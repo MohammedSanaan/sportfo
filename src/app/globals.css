@@ -244,3 +244,24 @@ body {
     transform: none;
   }
 }
+
+/* Workspace dialogs and drawer: short enter transitions on native <dialog>. */
+@media (prefers-reduced-motion: no-preference) {
+  .workspace-dialog[open],
+  .workspace-drawer[open] {
+    transition:
+      transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 200ms ease-out;
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+
+  .workspace-drawer[open] {
+    @starting-style {
+      transform: translateX(-100%);
+    }
+  }
+}

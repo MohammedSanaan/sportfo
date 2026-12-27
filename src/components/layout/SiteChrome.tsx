@@ -17,21 +17,22 @@ interface SiteChromeProps {
   children: ReactNode;
 }
 
-// The Athlete Dashboard (/dashboard) is a fully self-contained dark-themed
-// authenticated surface with its own header, nav, and footer (see
-// DashboardHeader/AthleteDashboard) -- it must never be double-wrapped by
-// the public site's light Header/Footer. Every other route keeps exactly
+// The signed-in surfaces (/dashboard, /workspace, /admin) bring their own
+// header, nav and <main> (see WorkspaceShell) -- they must never be
+// double-wrapped by the public site's Header/Footer. Every other route keeps exactly
 // the same chrome it always had. This is the one place that decides
 // "does this route get the public site chrome", so it can never drift
-// out of sync between the two dashboards' actual layouts.
+// out of sync.
 export function SiteChrome({ header, footer, welcomeToast, children }: SiteChromeProps) {
   const pathname = usePathname();
-  const isDashboard = pathname === "/dashboard" || pathname?.startsWith("/dashboard/");
+  const isDashboard = ["/dashboard", "/workspace", "/admin"].some(
+    (root) => pathname === root || pathname?.startsWith(`${root}/`),
+  );
 
   if (isDashboard) {
     return (
       <>
-        <main className="flex flex-1 flex-col">{children}</main>
+        {children}
         <CoachLauncher />
       </>
     );

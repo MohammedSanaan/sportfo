@@ -5,6 +5,7 @@ import kn from "./translations/kn";
 import ta from "./translations/ta";
 import te from "./translations/te";
 import ml from "./translations/ml";
+import { MODULE_STRINGS } from "./modules";
 
 export type { Dictionary };
 
@@ -12,7 +13,7 @@ export type TFunc = (key: string, vars?: Record<string, string | number>) => str
 
 const DICTIONARIES: Record<Locale, Dictionary> = { en, hi, kn, ta, te, ml };
 
-function getAtPath(dict: Dictionary, path: string): unknown {
+function getAtPath(dict: object, path: string): unknown {
   return path.split(".").reduce<unknown>((node, segment) => {
     if (node && typeof node === "object" && segment in node) {
       return (node as Record<string, unknown>)[segment];
@@ -41,6 +42,9 @@ export function translate(
 
   const fallback = getAtPath(DICTIONARIES[DEFAULT_LOCALE], key);
   if (typeof fallback === "string") return interpolate(fallback, vars);
+
+  const moduleString = getAtPath(MODULE_STRINGS, key);
+  if (typeof moduleString === "string") return interpolate(moduleString, vars);
 
   // Both the active locale and English are missing this key -- should only
   // happen for a typo'd key path during development. Never render

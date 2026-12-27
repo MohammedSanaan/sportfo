@@ -58,6 +58,7 @@ export function buildSportFixture(overrides: Partial<AthleteSportRow> = {}): Ath
     athlete_profile_id: "profile-row-id",
     competition_level: "district",
     competition_level_other: null,
+    parallel_track: null,
     created_at: "2026-01-01T00:00:00.000Z",
     id: "sport-row-id",
     position_role: null,

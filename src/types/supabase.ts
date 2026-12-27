@@ -73,6 +73,33 @@ export type Database = {
           },
         ]
       }
+      app_settings: {
+        Row: {
+          description: string | null
+          is_public: boolean
+          key: string
+          updated_at: string
+          updated_by: string | null
+          value: Json
+        }
+        Insert: {
+          description?: string | null
+          is_public?: boolean
+          key: string
+          updated_at?: string
+          updated_by?: string | null
+          value: Json
+        }
+        Update: {
+          description?: string | null
+          is_public?: boolean
+          key?: string
+          updated_at?: string
+          updated_by?: string | null
+          value?: Json
+        }
+        Relationships: []
+      }
       athlete_achievements: {
         Row: {
           achievement_date: string | null
@@ -262,6 +289,7 @@ export type Database = {
           competition_level_other: string | null
           created_at: string
           id: string
+          parallel_track: string | null
           position_role: string | null
           primary_sport: string | null
           secondary_sports: string[] | null
@@ -278,6 +306,7 @@ export type Database = {
           competition_level_other?: string | null
           created_at?: string
           id?: string
+          parallel_track?: string | null
           position_role?: string | null
           primary_sport?: string | null
           secondary_sports?: string[] | null
@@ -294,6 +323,7 @@ export type Database = {
           competition_level_other?: string | null
           created_at?: string
           id?: string
+          parallel_track?: string | null
           position_role?: string | null
           primary_sport?: string | null
           secondary_sports?: string[] | null
@@ -313,6 +343,90 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      audit_events: {
+        Row: {
+          action: string
+          actor_id: string | null
+          created_at: string
+          entity_id: string | null
+          entity_type: string
+          id: number
+          metadata: Json
+          org_id: string | null
+          reason: string | null
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type: string
+          id?: never
+          metadata?: Json
+          org_id?: string | null
+          reason?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          created_at?: string
+          entity_id?: string | null
+          entity_type?: string
+          id?: never
+          metadata?: Json
+          org_id?: string | null
+          reason?: string | null
+        }
+        Relationships: []
+      }
+      content_reports: {
+        Row: {
+          assigned_to: string | null
+          category: string
+          created_at: string
+          details: string | null
+          entity_id: string
+          entity_type: string
+          id: string
+          priority: string
+          reporter_id: string
+          resolution: string | null
+          resolved_at: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          assigned_to?: string | null
+          category: string
+          created_at?: string
+          details?: string | null
+          entity_id: string
+          entity_type: string
+          id?: string
+          priority?: string
+          reporter_id: string
+          resolution?: string | null
+          resolved_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_to?: string | null
+          category?: string
+          created_at?: string
+          details?: string | null
+          entity_id?: string
+          entity_type?: string
+          id?: string
+          priority?: string
+          reporter_id?: string
+          resolution?: string | null
+          resolved_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       creator_profiles: {
         Row: {
@@ -363,6 +477,54 @@ export type Database = {
             columns: ["registration_id"]
             isOneToOne: true
             referencedRelation: "registrations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      document_shares: {
+        Row: {
+          context: string
+          created_at: string
+          document_id: string
+          expires_at: string | null
+          grantee_org_id: string | null
+          grantee_user_id: string | null
+          id: string
+          revoked_at: string | null
+        }
+        Insert: {
+          context: string
+          created_at?: string
+          document_id: string
+          expires_at?: string | null
+          grantee_org_id?: string | null
+          grantee_user_id?: string | null
+          id?: string
+          revoked_at?: string | null
+        }
+        Update: {
+          context?: string
+          created_at?: string
+          document_id?: string
+          expires_at?: string | null
+          grantee_org_id?: string | null
+          grantee_user_id?: string | null
+          id?: string
+          revoked_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_shares_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "member_documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "document_shares_grantee_org_id_fkey"
+            columns: ["grantee_org_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
             referencedColumns: ["id"]
           },
         ]
@@ -423,6 +585,95 @@ export type Database = {
           },
         ]
       }
+      guardian_consents: {
+        Row: {
+          child_user_id: string
+          created_at: string
+          granted_at: string
+          guardian_link_id: string
+          id: string
+          language: string
+          method: string
+          notice_version: string
+          purpose: string
+          scope: string | null
+          status: string
+          withdrawn_at: string | null
+        }
+        Insert: {
+          child_user_id: string
+          created_at?: string
+          granted_at?: string
+          guardian_link_id: string
+          id?: string
+          language?: string
+          method?: string
+          notice_version: string
+          purpose: string
+          scope?: string | null
+          status?: string
+          withdrawn_at?: string | null
+        }
+        Update: {
+          child_user_id?: string
+          created_at?: string
+          granted_at?: string
+          guardian_link_id?: string
+          id?: string
+          language?: string
+          method?: string
+          notice_version?: string
+          purpose?: string
+          scope?: string | null
+          status?: string
+          withdrawn_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guardian_consents_guardian_link_id_fkey"
+            columns: ["guardian_link_id"]
+            isOneToOne: false
+            referencedRelation: "guardian_links"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      guardian_links: {
+        Row: {
+          child_user_id: string
+          created_at: string
+          evidence_path: string | null
+          guardian_user_id: string
+          id: string
+          relationship: string
+          status: string
+          updated_at: string
+          verified_at: string | null
+        }
+        Insert: {
+          child_user_id: string
+          created_at?: string
+          evidence_path?: string | null
+          guardian_user_id: string
+          id?: string
+          relationship: string
+          status?: string
+          updated_at?: string
+          verified_at?: string | null
+        }
+        Update: {
+          child_user_id?: string
+          created_at?: string
+          evidence_path?: string | null
+          guardian_user_id?: string
+          id?: string
+          relationship?: string
+          status?: string
+          updated_at?: string
+          verified_at?: string | null
+        }
+        Relationships: []
+      }
       management_legal_profiles: {
         Row: {
           created_at: string
@@ -481,6 +732,247 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      member_documents: {
+        Row: {
+          category: string
+          created_at: string
+          id: string
+          mime_type: string
+          path: string
+          size_bytes: number
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          id?: string
+          mime_type: string
+          path: string
+          size_bytes: number
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          id?: string
+          mime_type?: string
+          path?: string
+          size_bytes?: number
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      notification_preferences: {
+        Row: {
+          category: string
+          in_app: boolean
+          push: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category: string
+          in_app?: boolean
+          push?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          in_app?: boolean
+          push?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      notifications: {
+        Row: {
+          body: string | null
+          category: string
+          created_at: string
+          href: string | null
+          id: string
+          read_at: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          body?: string | null
+          category: string
+          created_at?: string
+          href?: string | null
+          id?: string
+          read_at?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          category?: string
+          created_at?: string
+          href?: string | null
+          id?: string
+          read_at?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      organisation_members: {
+        Row: {
+          created_at: string
+          invited_by: string | null
+          org_id: string
+          role: string
+          status: string
+          title: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          invited_by?: string | null
+          org_id: string
+          role: string
+          status?: string
+          title?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          invited_by?: string | null
+          org_id?: string
+          role?: string
+          status?: string
+          title?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organisation_members_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organisation_private: {
+        Row: {
+          address: string | null
+          contact_email: string | null
+          contact_phone: string | null
+          org_id: string
+          registration_number: string | null
+          representative_name: string | null
+          representative_role: string | null
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          contact_email?: string | null
+          contact_phone?: string | null
+          org_id: string
+          registration_number?: string | null
+          representative_name?: string | null
+          representative_role?: string | null
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          contact_email?: string | null
+          contact_phone?: string | null
+          org_id?: string
+          registration_number?: string | null
+          representative_name?: string | null
+          representative_role?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organisation_private_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: true
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organisations: {
+        Row: {
+          city: string | null
+          country: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          is_public: boolean
+          kind: string
+          logo_path: string | null
+          name: string
+          slug: string
+          sports: string[]
+          state: string | null
+          status: string
+          tagline: string | null
+          updated_at: string
+          verification_status: string
+          verified_until: string | null
+          website: string | null
+        }
+        Insert: {
+          city?: string | null
+          country?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_public?: boolean
+          kind: string
+          logo_path?: string | null
+          name: string
+          slug: string
+          sports?: string[]
+          state?: string | null
+          status?: string
+          tagline?: string | null
+          updated_at?: string
+          verification_status?: string
+          verified_until?: string | null
+          website?: string | null
+        }
+        Update: {
+          city?: string | null
+          country?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_public?: boolean
+          kind?: string
+          logo_path?: string | null
+          name?: string
+          slug?: string
+          sports?: string[]
+          state?: string | null
+          status?: string
+          tagline?: string | null
+          updated_at?: string
+          verification_status?: string
+          verified_until?: string | null
+          website?: string | null
+        }
+        Relationships: []
       }
       performance_expert_profiles: {
         Row: {
@@ -541,6 +1033,30 @@ export type Database = {
           },
         ]
       }
+      platform_roles: {
+        Row: {
+          created_at: string
+          expires_at: string | null
+          granted_by: string | null
+          role: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string | null
+          granted_by?: string | null
+          role: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string | null
+          granted_by?: string | null
+          role?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       registrations: {
         Row: {
           created_at: string
@@ -584,6 +1100,62 @@ export type Database = {
             columns: ["sportfo_user_id"]
             isOneToOne: false
             referencedRelation: "sportfo_users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      review_queue: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          entity_id: string
+          entity_type: string
+          href: string | null
+          id: string
+          org_id: string | null
+          reason: string | null
+          status: string
+          submitted_by: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          entity_id: string
+          entity_type: string
+          href?: string | null
+          id?: string
+          org_id?: string | null
+          reason?: string | null
+          status?: string
+          submitted_by?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          entity_id?: string
+          entity_type?: string
+          href?: string | null
+          id?: string
+          org_id?: string | null
+          reason?: string | null
+          status?: string
+          submitted_by?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "review_queue_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
             referencedColumns: ["id"]
           },
         ]
@@ -730,6 +1302,109 @@ export type Database = {
           },
         ]
       }
+      verification_events: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          from_status: string | null
+          id: number
+          note: string | null
+          request_id: string
+          to_status: string
+        }
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          from_status?: string | null
+          id?: never
+          note?: string | null
+          request_id: string
+          to_status: string
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          from_status?: string | null
+          id?: never
+          note?: string | null
+          request_id?: string
+          to_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "verification_events_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "verification_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      verification_requests: {
+        Row: {
+          assigned_to: string | null
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decision_reason: string | null
+          evidence_paths: string[]
+          expires_at: string | null
+          id: string
+          org_id: string | null
+          requester_id: string
+          statement: string | null
+          status: string
+          subject_id: string
+          subject_type: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          assigned_to?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_reason?: string | null
+          evidence_paths?: string[]
+          expires_at?: string | null
+          id?: string
+          org_id?: string | null
+          requester_id: string
+          statement?: string | null
+          status?: string
+          subject_id: string
+          subject_type: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_to?: string | null
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_reason?: string | null
+          evidence_paths?: string[]
+          expires_at?: string | null
+          id?: string
+          org_id?: string | null
+          requester_id?: string
+          statement?: string | null
+          status?: string
+          subject_id?: string
+          subject_type?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "verification_requests_org_id_fkey"
+            columns: ["org_id"]
+            isOneToOne: false
+            referencedRelation: "organisations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -787,11 +1462,38 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      decide_review: {
+        Args: { p_reason?: string; p_review_id: string; p_status: string }
+        Returns: undefined
+      }
+      decide_verification: {
+        Args: {
+          p_expires_at?: string
+          p_reason?: string
+          p_request_id: string
+          p_status: string
+        }
+        Returns: undefined
+      }
       ensure_sportfo_id: { Args: never; Returns: string }
       generate_athlete_public_slug: {
         Args: { p_full_name: string }
         Returns: string
       }
+      get_member_cards: {
+        Args: { p_user_ids: string[] }
+        Returns: {
+          display_name: string
+          is_junior: boolean
+          is_masked: boolean
+          photo_path: string
+          public_slug: string
+          role: string
+          sportfo_id: string
+          user_id: string
+        }[]
+      }
+      get_my_access: { Args: never; Returns: Json }
       get_own_role_registration: {
         Args: { p_registration_type: string }
         Returns: Json
@@ -845,6 +1547,15 @@ export type Database = {
       get_public_registration_counts: { Args: never; Returns: Json }
       is_current_user_admin: { Args: never; Returns: boolean }
       owns_athlete_profile: { Args: { profile_id: string }; Returns: boolean }
+      report_content: {
+        Args: {
+          p_category: string
+          p_details?: string
+          p_entity_id: string
+          p_entity_type: string
+        }
+        Returns: string
+      }
       save_athlete_registration: {
         Args: {
           p_aadhaar_or_govt_id?: string
@@ -896,19 +1607,34 @@ export type Database = {
         Args: { p_fields: Json; p_registration_type: string; p_status: string }
         Returns: Json
       }
-      search_public_athletes: {
-        Args: {
-          p_city?: string
-          p_competition_level?: string
-          p_country?: string
-          p_page?: number
-          p_page_size?: number
-          p_query?: string
-          p_skill_level?: string
-          p_sport?: string
-        }
-        Returns: Json
-      }
+      search_public_athletes:
+        | {
+            Args: {
+              p_city?: string
+              p_competition_level?: string
+              p_country?: string
+              p_page?: number
+              p_page_size?: number
+              p_query?: string
+              p_skill_level?: string
+              p_sport?: string
+            }
+            Returns: Json
+          }
+        | {
+            Args: {
+              p_city?: string
+              p_competition_level?: string
+              p_country?: string
+              p_page?: number
+              p_page_size?: number
+              p_parallel_track?: string
+              p_query?: string
+              p_skill_level?: string
+              p_sport?: string
+            }
+            Returns: Json
+          }
       set_athlete_profile_visibility: {
         Args: { p_is_public: boolean }
         Returns: {
@@ -1043,3 +1769,10 @@ export type CompositeTypes<
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
     ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
     : never
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const
+

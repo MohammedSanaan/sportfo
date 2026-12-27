@@ -15,7 +15,7 @@ import { updateSupabaseSession } from "@/lib/supabase/proxy-session";
 // every guest straight to /auth the instant they opened a category card,
 // before they ever saw the form -- exactly the bug this list previously
 // caused.
-const PROTECTED_ROUTES = ["/athlete/profile", "/admin", "/athletes", "/dashboard"];
+const PROTECTED_ROUTES = ["/athlete/profile", "/admin", "/athletes", "/dashboard", "/workspace"];
 
 export async function proxy(request: NextRequest) {
   const { response, user } = await updateSupabaseSession(request);
@@ -35,7 +35,7 @@ export async function proxy(request: NextRequest) {
     // Bare /admin immediately redirects to /admin/dashboard once reached
     // (see src/app/admin/page.tsx) -- send the "next" straight there so
     // login round-trips to the real destination in one hop.
-    const nextPath = pathname === "/admin" ? "/admin/dashboard" : pathname;
+    const nextPath = pathname === "/admin" ? "/admin/dashboard" : pathname + request.nextUrl.search;
     const authUrl = new URL("/auth", request.url);
     authUrl.searchParams.set("next", nextPath);
     const redirectResponse = NextResponse.redirect(authUrl);
