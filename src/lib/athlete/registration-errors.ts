@@ -12,6 +12,11 @@ export function friendlySaveError(error: unknown): string {
     return "Your session has expired. Please sign in again.";
   }
 
+  // Raised by the under-18 protections and already written for members.
+  if (error && typeof error === "object" && "code" in error && error.code === "P0001" && /guardian|under 18/.test(message)) {
+    return String((error as { message?: unknown }).message);
+  }
+
   if (message.includes("not found for this profile")) {
     return "One of your achievements couldn't be updated. Please refresh the page and try again.";
   }

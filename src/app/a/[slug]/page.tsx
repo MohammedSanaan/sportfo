@@ -8,6 +8,7 @@ import { buildProfilePhotoUrl } from "@/lib/storage/profile-photo";
 import { PublicProfileSummary } from "@/features/public-profile/components/PublicProfileSummary";
 import { PublicSportsSection } from "@/features/public-profile/components/PublicSportsSection";
 import { PublicAchievementsSection } from "@/features/public-profile/components/PublicAchievementsSection";
+import { PublicJourneySection } from "@/features/public-profile/components/PublicJourneySection";
 import { ShareProfileButton } from "@/features/public-profile/components/ShareProfileButton";
 import { getServerLocale } from "@/i18n/server";
 
@@ -60,7 +61,11 @@ export default async function PublicAthleteProfilePage({
   }
 
   const { profile, achievements } = data;
-  const locale = await getServerLocale();
+  const [locale, { data: records, error: recordsError }] = await Promise.all([
+    getServerLocale(),
+    supabase.rpc("get_public_sporting_records", { p_slug: slug }),
+  ]);
+  if (recordsError) console.error("get_public_sporting_records failed:", recordsError);
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
@@ -84,6 +89,7 @@ export default async function PublicAthleteProfilePage({
         </div>
 
         <PublicAchievementsSection achievements={achievements} locale={locale} />
+        <PublicJourneySection records={records ?? []} locale={locale} />
       </div>
     </div>
   );

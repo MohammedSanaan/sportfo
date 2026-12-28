@@ -4,6 +4,8 @@ import {
   getRegistrationCategoryByType,
   type RegistrationCategoryConfig,
 } from "@/lib/registration/categories";
+import type { Access } from "@/lib/access/get-access";
+import { getDefaultContextHref } from "@/features/member-profile/default-context";
 import { resolveSafeNextPath } from "./safe-redirect";
 
 export interface PostLoginDestination {
@@ -33,7 +35,8 @@ export interface PostLoginDestination {
 //      exactly how "add another role" (Community -> Performance Expert)
 //      is supposed to work.
 //   2. No next, but the account already has a *submitted* registration --
-//      /workspace, the role-aware home every category shares. Never back
+//      the area they chose to open first in Settings, or /workspace, the
+//      role-aware home every category shares. Never back
 //      to a blank registration form.
 //   3. No next, and a registration was started but never submitted (a
 //      draft) -- resume it, rather than dropping them on the community
@@ -97,8 +100,10 @@ export async function getPostLoginDestination(
   }
 
   if (submittedCategory) {
+    const { data: access } = await supabase.rpc("get_my_access");
+    const organisations = ((access ?? {}) as unknown as Partial<Access>).organisations ?? [];
     return {
-      destination: "/workspace",
+      destination: await getDefaultContextHref(supabase, { organisations }),
       hasSubmittedRegistration: true,
       displayName: submitted?.display_name ?? null,
       sportfoId,
