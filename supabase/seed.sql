@@ -40,7 +40,7 @@ begin
       update public.registrations set profile_id = v_profile where id = v_reg;
     elsif p.reg_type = 'academy_coach_parent' then
       insert into public.academy_coach_profiles (user_id, registration_id, academy_coach_name, sports_offered, location)
-      values (p.id, v_reg, p.full_name, 'Football, Athletics', 'Bengaluru') returning id into v_profile;
+      values (p.id, v_reg, p.full_name, 'Football (Soccer), Athletics', 'Bengaluru') returning id into v_profile;
       update public.registrations set profile_id = v_profile where id = v_reg;
     end if;
   end loop;
@@ -52,12 +52,12 @@ insert into public.platform_roles (user_id, role) values
   ('00000000-0000-4000-8000-000000000007', 'scout'), ('00000000-0000-4000-8000-000000000006', 'assessor');
 
 insert into public.athlete_sports (athlete_profile_id, primary_sport, skill_level)
-select id, 'Football', null from public.athlete_profiles where user_id::text like '00000000-0000-4000-8000-%';
+select id, 'Football (Soccer)', null from public.athlete_profiles where user_id::text like '00000000-0000-4000-8000-%';
 
 insert into public.organisations (id, slug, name, kind, tagline, sports, city, state, verification_status, created_by) values
-  ('00000000-0000-4000-9000-000000000001', 'lakeside-sports-academy', 'Lakeside Sports Academy', 'academy', 'Football and athletics for every age', array['Football'], 'Bengaluru', 'Karnataka', 'verified', '00000000-0000-4000-8000-000000000005'),
-  ('00000000-0000-4000-9000-000000000002', 'hilltop-public-school', 'Hilltop Public School', 'school', null, array['Football'], 'Mysuru', 'Karnataka', 'unverified', '00000000-0000-4000-8000-000000000012'),
-  ('00000000-0000-4000-9000-000000000003', 'kaveri-foundation', 'Kaveri Foundation', 'ngo', 'Backing young talent across Karnataka', array['Football'], 'Bengaluru', 'Karnataka', 'verified', '00000000-0000-4000-8000-000000000009');
+  ('00000000-0000-4000-9000-000000000001', 'lakeside-sports-academy', 'Lakeside Sports Academy', 'academy', 'Football and athletics for every age', array['Football (Soccer)'], 'Bengaluru', 'Karnataka', 'verified', '00000000-0000-4000-8000-000000000005'),
+  ('00000000-0000-4000-9000-000000000002', 'hilltop-public-school', 'Hilltop Public School', 'school', null, array['Football (Soccer)'], 'Mysuru', 'Karnataka', 'unverified', '00000000-0000-4000-8000-000000000012'),
+  ('00000000-0000-4000-9000-000000000003', 'kaveri-foundation', 'Kaveri Foundation', 'ngo', 'Backing young talent across Karnataka', array['Football (Soccer)'], 'Bengaluru', 'Karnataka', 'verified', '00000000-0000-4000-8000-000000000009');
 insert into public.organisation_private (org_id, representative_name, contact_email)
 select id, 'Local Representative', 'office@local.test' from public.organisations;
 insert into public.organisation_members (org_id, user_id, role) values

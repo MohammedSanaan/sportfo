@@ -40,22 +40,13 @@ All are fictional and use the password `sportfo-local`.
 
 ### Sign in as one of them
 
-The app signs people in by text message, which doesn't work locally. This prints a line that signs a browser in instead. Run it from the project root:
+The app signs people in by text message, which doesn't work locally. With `npm run dev` running, open a second terminal:
 
 ```bash
-node --env-file=.env.local --input-type=module -e '
-import { createServerClient } from "@supabase/ssr";
-const jar = [];
-const db = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-  { cookies: { getAll: () => jar, setAll: (cookies) => jar.push(...cookies) } });
-const { error } = await db.auth.signInWithPassword({ email: process.argv[1], password: "sportfo-local" });
-if (error) throw error;
-await new Promise((done) => setTimeout(done, 100));
-console.log(jar.filter((c) => c.value).map((c) => `document.cookie="${c.name}=${c.value}; path=/"`).join(";") + `;location="/workspace"`);
-' athlete@local.test
+npm run login
 ```
 
-Paste the output into the browser console on http://localhost:3000. Use a separate browser profile for each person when you test two sides of a flow.
+Open http://localhost:3333 and choose someone. Use a separate browser profile for each person when you test two sides of a flow. It refuses to run against anything but a local database.
 
 ## Checks
 
