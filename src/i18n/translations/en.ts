@@ -164,6 +164,7 @@ const en = {
         },
         talentAnalytics: {
           title: "Talent Discovery & Analytics",
+          description: "Scouts, assessors and performance analysts.",
         },
       },
     },

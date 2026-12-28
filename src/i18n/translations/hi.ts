@@ -156,6 +156,7 @@ const hi: Dictionary = {
         },
         talentAnalytics: {
           title: "टैलेंट डिस्कवरी और एनालिटिक्स",
+          description: "स्काउट, मूल्यांकनकर्ता और प्रदर्शन विश्लेषक।",
         },
       },
     },
