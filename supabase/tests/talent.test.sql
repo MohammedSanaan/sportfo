@@ -26,11 +26,11 @@ select id, 'State final', 'verified' from athlete_profiles where user_id = pg_te
 
 -- Access applications ------------------------------------------------------
 select pg_temp.act_as('11');
-select throws_ok($$select submit_talent_access('scout', array['Football'], null, 'A licence from a body', 'Ten years of scouting work', '{}')$$, 'P0001', null, 'credentials need documents');
+select throws_ok($$select submit_talent_access('scout', array['Football (Soccer)'], null, 'A licence from a body', 'Ten years of scouting work', '{}')$$, 'P0001', null, 'credentials need documents');
 insert into member_documents (user_id, title, category, path, mime_type, size_bytes) values (auth.uid(), 'Licence', 'certificate', auth.uid() || '/talent-test.pdf', 'application/pdf', 10);
-select throws_ok($$select submit_talent_access('scout', array['Football'], null, 'A licence from a body', 'Ten years of scouting work', array['00000000-0000-4000-8000-000000000002/x.pdf'])$$, '42501', null, 'evidence must be your own');
-insert into ids select 'app', submit_talent_access('scout', array['Football'], null, 'A licence from a national body', 'Ten years of scouting work', array[auth.uid() || '/talent-test.pdf']);
-select throws_ok($$select submit_talent_access('scout', array['Football'], null, 'A licence from a national body', 'Ten years of scouting work', array[auth.uid() || '/talent-test.pdf'])$$, 'P0001', null, 'one open application per role');
+select throws_ok($$select submit_talent_access('scout', array['Football (Soccer)'], null, 'A licence from a body', 'Ten years of scouting work', array['00000000-0000-4000-8000-000000000002/x.pdf'])$$, '42501', null, 'evidence must be your own');
+insert into ids select 'app', submit_talent_access('scout', array['Football (Soccer)'], null, 'A licence from a national body', 'Ten years of scouting work', array[auth.uid() || '/talent-test.pdf']);
+select throws_ok($$select submit_talent_access('scout', array['Football (Soccer)'], null, 'A licence from a national body', 'Ten years of scouting work', array[auth.uid() || '/talent-test.pdf'])$$, 'P0001', null, 'one open application per role');
 select throws_ok($$select * from search_talent('trial_selection')$$, '42501', null, 'an applicant cannot search yet');
 select pg_temp.act_as('10');
 select decide_verification((select id from verification_requests where subject_id = pg_temp.id('app')::text), 'verified');
@@ -111,13 +111,13 @@ select is((select count(*)::int from talent_pipeline_events), 0, 'internal notes
 -- Rubrics and assessments --------------------------------------------------
 select pg_temp.act_as('05');
 create temp table crit as select '[{"name":"First touch","levels":[{"label":"Emerging","description":"Needs time to settle the ball"},{"label":"Consistent","description":"Settles the ball under pressure"}]}]'::jsonb as c;
-insert into ids select 'rubric', save_talent_rubric(null, pg_temp.org(1), 'Football technique', 'Football', null, (select c from crit));
-select throws_ok($$select save_talent_rubric(null, pg_temp.org(1), 'Football technique', 'Football', null, '[{"name":"Touch","levels":[{"label":"One","description":"Only one level"}]}]')$$, 'P0001', null, 'levels must be described');
+insert into ids select 'rubric', save_talent_rubric(null, pg_temp.org(1), 'Football technique', 'Football (Soccer)', null, (select c from crit));
+select throws_ok($$select save_talent_rubric(null, pg_temp.org(1), 'Football technique', 'Football (Soccer)', null, '[{"name":"Touch","levels":[{"label":"One","description":"Only one level"}]}]')$$, 'P0001', null, 'levels must be described');
 insert into ids select 'cricket', save_talent_rubric(null, pg_temp.org(1), 'Cricket batting', 'Cricket', null, (select c from crit));
 select throws_ok($$select assign_talent_assessment(pg_temp.id('entry'), pg_temp.id('cricket'), pg_temp.u('06'))$$, 'P0001', null, 'a rubric must match the sport');
 select throws_ok($$select assign_talent_assessment(pg_temp.id('entry'), pg_temp.id('rubric'), pg_temp.u('08'))$$, 'P0001', null, 'assessors must be approved');
 insert into ids select 'assess', assign_talent_assessment(pg_temp.id('entry'), pg_temp.id('rubric'), pg_temp.u('06'), null, current_date + 3);
-select save_talent_rubric(pg_temp.id('rubric'), null, 'Football technique', 'Football', null, jsonb_set((select criteria from talent_rubric_versions where rubric_id = pg_temp.id('rubric')), '{0,name}', '"Ball control"'));
+select save_talent_rubric(pg_temp.id('rubric'), null, 'Football technique', 'Football (Soccer)', null, jsonb_set((select criteria from talent_rubric_versions where rubric_id = pg_temp.id('rubric')), '{0,name}', '"Ball control"'));
 select is((select count(*)::int from talent_rubric_versions where rubric_id = pg_temp.id('rubric')), 2, 'editing a used rubric makes a new version');
 select is((select criteria #>> '{0,name}' from talent_rubric_versions where rubric_id = pg_temp.id('rubric') and version = 1), 'First touch', 'and leaves the old one alone');
 

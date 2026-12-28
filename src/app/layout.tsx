@@ -14,6 +14,7 @@ import { SiteChrome } from "@/components/layout/SiteChrome";
 import { LocaleProvider } from "@/i18n/LocaleProvider";
 import { getServerLocale } from "@/i18n/server";
 import { SportsProvider } from "@/lib/sports/SportsProvider";
+import { getSiteOrigin } from "@/lib/site";
 import { getSportChanges } from "@/lib/sports/server";
 import "./globals.css";
 
@@ -61,6 +62,7 @@ const notoMalayalam = Noto_Sans_Malayalam({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getSiteOrigin()),
   title: "SportFo",
   description:
     "SportFo is a sports-tech platform for athletes to build professional profiles and connect with coaches, academies, and sponsors.",

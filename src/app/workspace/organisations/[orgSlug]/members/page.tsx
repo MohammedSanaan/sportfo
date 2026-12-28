@@ -26,6 +26,8 @@ export default async function MembersPage({ params }: PageProps<"/workspace/orga
   const roles = assignableRoles(role);
 
   return (
+    <>
+    <h1 className="sr-only">{t("tabs.members")}</h1>
     <Panel title={t("members.title")} description={t("members.description")} action={roles.length > 0 && org.status === "active" && <InviteMember orgId={org.id} roles={roles} />}>
       <ul className="divide-y divide-border-default">
         {members.map((member) => {
@@ -48,5 +50,6 @@ export default async function MembersPage({ params }: PageProps<"/workspace/orga
         })}
       </ul>
     </Panel>
+    </>
   );
 }

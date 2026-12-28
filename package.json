@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "login": "node --env-file=.env.local scripts/local-login.mjs",
+    "demo": "node --env-file=.env.local scripts/demo-data.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

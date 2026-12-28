@@ -28,7 +28,7 @@ insert into member_documents (id, user_id, title, category, path, mime_type, siz
 
 create function pg_temp.listing(p_title text) returns jsonb language sql as $$
   select jsonb_build_object('title', p_title, 'category', 'physiotherapy', 'scope', 'Assessment and a written recovery plan',
-    'description', 'One to one sessions for athletes returning from injury.', 'sports', array['Football'], 'age_groups', array['13_17', '18_plus'],
+    'description', 'One to one sessions for athletes returning from injury.', 'sports', array['Football (Soccer)'], 'age_groups', array['13_17', '18_plus'],
     'mode', 'both', 'city', 'Bengaluru', 'state', 'Karnataka', 'price_inr', 1500, 'price_unit', 'session', 'duration_minutes', 60,
     'cancellation_terms', 'Free up to 24 hours before.', 'refund_terms', 'Full refund if I cancel.',
     'availability', (select jsonb_agg(jsonb_build_object('weekday', d, 'start', '09:00', 'end', '12:00')) from generate_series(0, 6) d));
@@ -52,7 +52,7 @@ select throws_ok($$select set_service_status(pg_temp.ref('listing'), 'archived')
 select pg_temp.act_as('10');
 select lives_ok($$select pg_temp.approve(pg_temp.ref('listing'))$$, 'moderator approves');
 select pg_temp.as_visitor();
-select is((select count(*)::int from search_services(p_category => 'physiotherapy', p_sport => 'Football', p_state => 'Karnataka', p_city => 'beng', p_mode => 'online') where id = pg_temp.ref('listing')), 1, 'visitors find it by category, sport, place and mode');
+select is((select count(*)::int from search_services(p_category => 'physiotherapy', p_sport => 'Football (Soccer)', p_state => 'Karnataka', p_city => 'beng', p_mode => 'online') where id = pg_temp.ref('listing')), 1, 'visitors find it by category, sport, place and mode');
 select is((select count(*)::int from search_services(p_verified => true) where id = pg_temp.ref('listing')), 0, 'not listed as verified before a credential is checked');
 select ok((select count(*) from service_open_slots(pg_temp.ref('listing'))) > 20, 'open slots come from the weekly hours');
 select is((select count(*)::int from search_services(p_q => '%')), 0, 'wildcards in a search are taken literally');
@@ -189,7 +189,7 @@ select is((select count(*)::int from calendar_entries where source_id = pg_temp.
 -- Support programmes ----------------------------------------------------------
 create function pg_temp.programme(p_title text, p_extra jsonb default '{}') returns jsonb language sql as $$
   select jsonb_build_object('title', p_title, 'description', 'Help with travel and equipment for young footballers.', 'need_categories', array['travel', 'equipment'],
-    'sports', array['Football'], 'states', array['Karnataka'], 'min_age', 10, 'max_age', 25, 'budget_inr', 30000, 'per_person_cap_inr', 20000,
+    'sports', array['Football (Soccer)'], 'states', array['Karnataka'], 'min_age', 10, 'max_age', 25, 'budget_inr', 30000, 'per_person_cap_inr', 20000,
     'terms', 'Spend the money on the approved need and share receipts.', 'deadline', current_date + 30) || p_extra;
 $$;
 select pg_temp.act_as('12');

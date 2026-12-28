@@ -26,9 +26,11 @@ export default async function TeamsPage({ params }: PageProps<"/workspace/organi
   const create = MANAGER_ROLES.includes(role) && org.status === "active" ? <TeamDialog orgId={org.id} orgSlug={org.slug} /> : null;
 
   if (teams.data.length === 0) {
-    return <EmptyState icon={Users} title={t("teams.emptyTitle")} description={t(create ? "teams.emptyManager" : "teams.emptyMember")} action={create} />;
+    return <><h1 className="sr-only">{t("tabs.teams")}</h1><EmptyState icon={Users} title={t("teams.emptyTitle")} description={t(create ? "teams.emptyManager" : "teams.emptyMember")} action={create} /></>;
   }
   return (
+    <>
+    <h1 className="sr-only">{t("tabs.teams")}</h1>
     <Panel title={t("teams.title")} description={t("teams.description")} action={create}>
       <ul className="-mx-2 divide-y divide-border-default">
         {teams.data.map((team) => {
@@ -48,5 +50,6 @@ export default async function TeamsPage({ params }: PageProps<"/workspace/organi
         })}
       </ul>
     </Panel>
+    </>
   );
 }

@@ -40,9 +40,10 @@ export default async function ActivityPage({ params, searchParams }: PageProps<"
     return words.charAt(0).toUpperCase() + words.slice(1);
   }
 
-  if (events.length === 0) return <EmptyState icon={History} title={t("activity.emptyTitle")} description={t("activity.emptyDescription")} />;
+  if (events.length === 0) return <><h1 className="sr-only">{t("tabs.activity")}</h1><EmptyState icon={History} title={t("activity.emptyTitle")} description={t("activity.emptyDescription")} /></>;
   return (
     <>
+      <h1 className="sr-only">{t("tabs.activity")}</h1>
       <Panel title={t("activity.title")} description={t("activity.description")}>
         <ul className="divide-y divide-border-default">
           {events.map((event) => {

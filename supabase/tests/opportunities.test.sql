@@ -17,7 +17,7 @@ create function pg_temp.remember(p_key text, p_id uuid) returns void language sq
 create function pg_temp.approve(p_entity uuid, p_status text default 'approved', p_reason text default null) returns void language sql as $$
   select decide_review((select id from review_queue where entity_id = p_entity), p_status, p_reason) $$;
 create function pg_temp.trial(p_extra jsonb default '{}') returns jsonb language sql as $$
-  select '{"title":"Zz under 18 football trials","type":"trial","sport":"Football","mode":"in_person","city":"Bengaluru","state":"Karnataka","min_age":10,"max_age":30,"requirements":"Any registered player","description":"Two days of open football trials for our academy squads this season."}'::jsonb
+  select '{"title":"Zz under 18 football trials","type":"trial","sport":"Football (Soccer)","mode":"in_person","city":"Bengaluru","state":"Karnataka","min_age":10,"max_age":30,"requirements":"Any registered player","description":"Two days of open football trials for our academy squads this season."}'::jsonb
     || jsonb_build_object('deadline', current_date + 20, 'starts_on', current_date + 30, 'fee_amount', 500) || p_extra $$;
 
 -- Posting permissions -------------------------------------------------------
@@ -45,12 +45,12 @@ select throws_ok($$select * from posting_internal$$, '42501', null, 'visitors ca
 
 -- Alerts and review ---------------------------------------------------------
 select pg_temp.act_as('02');
-insert into posting_alerts (user_id, opportunities, sports, state) values (auth.uid(), true, array['Football'], 'Karnataka');
+insert into posting_alerts (user_id, opportunities, sports, state) values (auth.uid(), true, array['Football (Soccer)'], 'Karnataka');
 select throws_ok($$insert into posting_alerts (user_id, opportunities) values ('00000000-0000-4000-8000-000000000011', true)$$, '42501', null, 'cannot switch on alerts for someone else');
 select pg_temp.act_as('11');
 insert into posting_alerts (user_id, opportunities, sports) values (auth.uid(), true, array['Chess']);
 select pg_temp.act_as('03');
-insert into posting_alerts (user_id, opportunities, sports) values (auth.uid(), true, array['Football']);
+insert into posting_alerts (user_id, opportunities, sports) values (auth.uid(), true, array['Football (Soccer)']);
 
 select pg_temp.act_as('05');
 select is(change_posting_status(pg_temp.id('trial'), 'submit'), 'in_review', 'a complete draft goes to review');

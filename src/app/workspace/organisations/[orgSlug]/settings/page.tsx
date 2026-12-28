@@ -27,6 +27,7 @@ export default async function OrganisationSettingsPage({ params }: PageProps<"/w
 
   return (
     <div className="flex max-w-3xl flex-col gap-6">
+      <h1 className="sr-only">{t("tabs.settings")}</h1>
       <Panel title={t("settings.verification")} description={t("settings.verificationDescription")} action={<Link href={`/workspace/organisations/${org.slug}/settings/verification`} className={buttonClass("secondary")}>{t("overview.viewVerification")}</Link>}>
         {null}
       </Panel>

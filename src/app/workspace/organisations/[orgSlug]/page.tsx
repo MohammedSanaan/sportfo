@@ -35,6 +35,7 @@ export default async function OrganisationOverviewPage({ params, searchParams }:
 
   return (
     <div className="flex flex-col gap-6">
+      <h1 className="sr-only">{t("tabs.overview")}</h1>
       {notice === "role" && <p role="status" className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">{t("overview.noAccess", { role: t(`roles.${role}.label`) })}</p>}
 
       {manages && (
