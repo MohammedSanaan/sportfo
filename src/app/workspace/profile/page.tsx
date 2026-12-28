@@ -11,6 +11,7 @@ import { createSportfoIdAction } from "@/features/member-profile/actions";
 import { ActionButton } from "@/features/member-profile/components/ActionButton";
 import { CopyButton } from "@/features/member-profile/components/CopyButton";
 import { ProgressBar } from "@/features/member-profile/components/ProgressBar";
+import { PublicListingPanel } from "@/features/directory/PublicListingPanel";
 import { VisibilityPanel } from "@/features/member-profile/components/VisibilityPanel";
 import { mayBeVisible } from "@/features/member-profile/consent";
 import { athleteCompletion, completionPercent, roleCompletion } from "@/features/member-profile/completion";
@@ -144,6 +145,8 @@ export default async function ProfilePage() {
       {profile && (
         <VisibilityPanel isPublic={profile.is_public} slug={profile.public_slug} isSubmitted={profile.profile_status === "submitted"} needsConsent={!visible} />
       )}
+
+      <PublicListingPanel />
 
       {sportDetails.length > 0 && (
         <Panel title={p("sportTitle")} action={<Link href="/workspace/journey" className={buttonClass("quiet")}>{p("journeyLink")}</Link>}>{details(sportDetails)}</Panel>
