@@ -16,11 +16,11 @@ export function CategoryBreakdown({ items, title, emptyLabel }: CategoryBreakdow
   const max = Math.max(1, ...items.map((item) => item.count));
 
   return (
-    <div className="rounded-2xl border border-border-default bg-surface p-5 shadow-sm">
-      <h3 className="text-sm font-semibold text-ink-900">{title}</h3>
+    <div className="rounded-2xl border border-border-default bg-surface p-5">
+      <h3 className="text-[15px] font-semibold text-ink-900">{title}</h3>
 
       {items.length === 0 ? (
-        <p className="mt-8 mb-8 text-center text-sm text-ink-400">{emptyLabel}</p>
+        <p className="mt-8 mb-8 text-center text-sm text-ink-500">{emptyLabel}</p>
       ) : (
         <div className="mt-4 flex flex-col gap-3">
           {items.map((item) => (
@@ -43,7 +43,7 @@ export function CategoryBreakdown({ items, title, emptyLabel }: CategoryBreakdow
                 />
               </div>
               <span className="w-14 shrink-0 text-right text-sm font-semibold text-ink-900">
-                {item.count.toLocaleString()}
+                {item.count.toLocaleString("en-IN")}
               </span>
             </div>
           ))}

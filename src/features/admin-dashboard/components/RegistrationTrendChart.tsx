@@ -1,3 +1,5 @@
+import { formatDate } from "@/lib/format-date";
+
 interface TrendPoint {
   day: string;
   registrations: number;
@@ -7,6 +9,9 @@ interface RegistrationTrendChartProps {
   data: TrendPoint[];
   title: string;
   emptyLabel: string;
+  /** The busiest day, so the unlabelled vertical scale can be read. */
+  peakLabel: string;
+  locale: string;
 }
 
 // A deliberately lightweight inline-SVG line/area chart -- no charting
@@ -14,7 +19,7 @@ interface RegistrationTrendChartProps {
 // so pulling one in wasn't justified. Works the same way whether the
 // selected range is 1 day or 366 (Today vs This Year): a continuous path
 // scales to any point count without per-point labels crowding the axis.
-export function RegistrationTrendChart({ data, title, emptyLabel }: RegistrationTrendChartProps) {
+export function RegistrationTrendChart({ data, title, emptyLabel, peakLabel, locale }: RegistrationTrendChartProps) {
   const width = 100;
   const height = 36;
 
@@ -33,11 +38,14 @@ export function RegistrationTrendChart({ data, title, emptyLabel }: Registration
   const midIndex = Math.floor(data.length / 2);
 
   return (
-    <div className="rounded-2xl border border-border-default bg-surface p-5 shadow-sm">
-      <h3 className="text-sm font-semibold text-ink-900">{title}</h3>
+    <div className="rounded-2xl border border-border-default bg-surface p-5">
+      <div className="flex items-baseline justify-between gap-4">
+        <h3 className="text-[15px] font-semibold text-ink-900">{title}</h3>
+        {hasData && <p className="text-sm text-ink-500 tabular-nums">{peakLabel}</p>}
+      </div>
 
       {!hasData ? (
-        <p className="mt-8 mb-8 text-center text-sm text-ink-400">{emptyLabel}</p>
+        <p className="mt-8 mb-8 text-center text-sm text-ink-500">{emptyLabel}</p>
       ) : (
         <>
           <svg
@@ -51,16 +59,16 @@ export function RegistrationTrendChart({ data, title, emptyLabel }: Registration
               d={`M ${linePath}`}
               fill="none"
               stroke="var(--color-brand-600)"
-              strokeWidth={0.8}
+              strokeWidth={2}
               vectorEffect="non-scaling-stroke"
               strokeLinejoin="round"
               strokeLinecap="round"
             />
           </svg>
-          <div className="mt-2 flex justify-between text-xs text-ink-400">
-            <span>{data[0]?.day}</span>
-            {data.length > 2 && <span>{data[midIndex]?.day}</span>}
-            <span>{data[data.length - 1]?.day}</span>
+          <div className="mt-2 flex justify-between text-xs text-ink-500">
+            <span>{formatDate(data[0]?.day, locale)}</span>
+            {data.length > 2 && <span>{formatDate(data[midIndex]?.day, locale)}</span>}
+            <span>{formatDate(data[data.length - 1]?.day, locale)}</span>
           </div>
         </>
       )}
