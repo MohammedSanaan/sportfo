@@ -18,6 +18,8 @@ const eslintConfig = defineConfig([
     // Deno runtime code (Supabase Edge Functions) -- linted separately,
     // not with this project's Node/React ESLint config.
     "supabase/functions/**",
+    // The Capacitor shell has its own package, TypeScript setup and tests.
+    "mobile/**",
   ]),
 ]);
 

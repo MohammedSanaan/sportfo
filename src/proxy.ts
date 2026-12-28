@@ -53,7 +53,8 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Skip static assets and image optimization so Proxy isn't invoked (and
-    // the session isn't refreshed) on every asset request.
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    // the session isn't refreshed) on every asset request. The same goes for
+    // the service worker, app manifest, app-link files and health check.
+    "/((?!_next/static|_next/image|favicon.ico|sw\\.js$|manifest\\.webmanifest$|\\.well-known/|api/health$|offline$|robots\\.txt$|sitemap\\.xml$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

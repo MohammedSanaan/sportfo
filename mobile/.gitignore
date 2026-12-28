@@ -1,0 +1,17 @@
+node_modules/
+.env
+www/
+
+# Written by `npm run sync` from the environment and package.json
+android/sportfo.properties
+ios/App/SportFo.xcconfig
+
+# Signing material and service credentials never go in git
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+android/key.properties
+android/app/google-services.json
+ios/App/App/GoogleService-Info.plist

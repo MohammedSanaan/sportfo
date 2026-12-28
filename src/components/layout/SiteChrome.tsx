@@ -3,6 +3,9 @@
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { CoachLauncher } from "@/features/coach/CoachLauncher";
+import { MobileBridge } from "@/features/mobile/MobileBridge";
+import { useTranslation } from "@/i18n/LocaleProvider";
+import { RouteAnalytics } from "@/lib/analytics/RouteAnalytics";
 
 interface SiteChromeProps {
   // Pre-rendered by the (Server Component) root layout and passed through
@@ -25,6 +28,7 @@ interface SiteChromeProps {
 // out of sync.
 export function SiteChrome({ header, footer, welcomeToast, children }: SiteChromeProps) {
   const pathname = usePathname();
+  const { t } = useTranslation();
   const isDashboard = ["/dashboard", "/workspace", "/admin"].some(
     (root) => pathname === root || pathname?.startsWith(`${root}/`),
   );
@@ -34,17 +38,24 @@ export function SiteChrome({ header, footer, welcomeToast, children }: SiteChrom
       <>
         {children}
         <CoachLauncher />
+        <MobileBridge />
+        <RouteAnalytics />
       </>
     );
   }
 
   return (
     <>
+      <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-xl focus:bg-surface focus:px-4 focus:py-3 focus:text-sm focus:font-semibold focus:shadow-lg">
+        {t("workspace.nav.skip")}
+      </a>
       {welcomeToast}
       {header}
-      <main className="flex flex-1 flex-col">{children}</main>
+      <main id="content" className="flex flex-1 flex-col">{children}</main>
       {footer}
       <CoachLauncher />
+      <MobileBridge />
+      <RouteAnalytics />
     </>
   );
 }

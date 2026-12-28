@@ -1,8 +1,11 @@
 "use client";
 
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/cn";
+
 function ChatIcon() {
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
         d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8A2.5 2.5 0 0 1 17.5 16H9l-4 4v-4H6.5A2.5 2.5 0 0 1 4 13.5v-8Z"
         stroke="currentColor"
@@ -24,26 +27,32 @@ interface CoachButtonProps {
 }
 
 // The single persistent, global entry point to Coach -- bottom-right on
-// every viewport (see the bottom-[calc(...+env(safe-area-inset-bottom))]
-// fallback for devices with a home indicator/gesture bar). Uses the app's
-// own brand-600 button color, not a generic third-party-widget
-// green/purple, so it reads as a native SportFo control. Hidden entirely
-// while the panel is open -- CoachHeader already owns the close control,
-// so this avoids a second, redundant close affordance on screen at once.
+// every viewport. Kept quiet (white, icon only) so it never competes with
+// a page's own primary action, and raised above the phone tab bar that the
+// signed-in areas show below the lg breakpoint (see WorkspaceNav's
+// BottomTabs). Hidden entirely while the panel is open -- CoachHeader
+// already owns the close control.
 export function CoachButton({ isOpen, onClick, label, name }: CoachButtonProps) {
+  const pathname = usePathname();
   if (isOpen) return null;
+  const hasTabBar = /^\/(dashboard|workspace|admin)(\/|$)/.test(pathname);
 
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={label}
+      title={name}
       aria-expanded={isOpen}
       aria-controls="coach-panel"
-      className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50 flex h-14 items-center gap-2 rounded-full bg-brand-600 pr-5 pl-4 text-white shadow-lg transition-all duration-200 hover:bg-brand-700 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 active:scale-95 sm:right-6 sm:bottom-6"
+      className={cn(
+        "fixed right-4 z-30 flex h-12 w-12 items-center justify-center rounded-full border border-border-strong bg-surface text-brand-700 shadow-md transition-[background-color,box-shadow] duration-150 hover:bg-brand-50 hover:shadow-lg focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:outline-none sm:right-6 print:hidden",
+        hasTabBar
+          ? "bottom-[calc(4.5rem+env(safe-area-inset-bottom))] lg:bottom-6"
+          : "bottom-[calc(1rem+env(safe-area-inset-bottom))] sm:bottom-6",
+      )}
     >
       <ChatIcon />
-      <span className="hidden text-sm font-semibold sm:inline">{name}</span>
     </button>
   );
 }
