@@ -7,13 +7,14 @@ import { ActionForm, SubmitButton } from "@/components/workspace/ActionForm";
 import { Dialog } from "@/components/workspace/Dialog";
 import { useTranslation } from "@/i18n/LocaleProvider";
 import { INDIA_STATES_AND_UTS } from "@/lib/locations/india-states";
-import { SPORT_OPTIONS } from "@/lib/sports/catalog";
+import { useSports } from "@/lib/sports/SportsProvider";
 import { saveAlertsAction } from "../actions";
 import { CheckboxField } from "./CheckboxField";
 
 export interface AlertSettings { opportunities: boolean; jobs: boolean; sports: string[]; state: string | null }
 
 export function AlertsDialog({ settings, suggested, isMinor }: { settings: AlertSettings | null; suggested: AlertSettings; isMinor: boolean }) {
+  const { options: sportOptions } = useSports();
   const { t } = useTranslation();
   const values = settings ?? suggested;
   const isOn = Boolean(settings && (settings.opportunities || settings.jobs));
@@ -34,7 +35,7 @@ export function AlertsDialog({ settings, suggested, isMinor }: { settings: Alert
               </div>
               <FieldShell label={t("opportunitiesModule.alerts.sports")} htmlFor="alert-sports" error={errors.sports} helperText={t("opportunitiesModule.alerts.sportsHint")}>
                 <select id="alert-sports" name="sports" multiple size={6} defaultValue={values.sports} className="w-full rounded-xl border border-border-default bg-surface p-2 text-sm text-ink-900 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none">
-                  {SPORT_OPTIONS.map((option) => <option key={option.value} value={option.value} className="rounded px-2 py-1.5">{option.label}</option>)}
+                  {sportOptions.map((option) => <option key={option.value} value={option.value} className="rounded px-2 py-1.5">{option.label}</option>)}
                 </select>
               </FieldShell>
               <Select

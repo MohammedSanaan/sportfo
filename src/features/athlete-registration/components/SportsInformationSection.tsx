@@ -8,7 +8,7 @@ import { FieldShell } from "@/components/ui/FieldShell";
 import { SectionCard } from "@/components/ui/SectionCard";
 import { SportsIcon } from "@/components/ui/RegistrationIcons";
 import { cn } from "@/lib/cn";
-import { getCategoriesForSport } from "@/lib/sports/catalog";
+import { useSports } from "@/lib/sports/SportsProvider";
 import { SKILL_LEVELS, COMPETITION_LEVELS, SUPPORT_NEEDED } from "@/lib/athlete-options";
 import type { AthleteRegistrationFormValues } from "@/types/athlete";
 import { useTranslation } from "@/i18n/LocaleProvider";
@@ -36,7 +36,8 @@ export function SportsInformationSection() {
   const sportCategory = useWatch({ control, name: "sportsInformation.sportCategory" });
   const competitionLevel = useWatch({ control, name: "sportsInformation.competitionLevel" });
   const secondarySports = useWatch({ control, name: "sportsInformation.secondarySports" }) ?? [];
-  const categoriesForSport = getCategoriesForSport(primarySport);
+  const { categoriesFor } = useSports();
+  const categoriesForSport = categoriesFor(primarySport);
 
   // Keeps Category in lockstep with Sport: auto-fills a single-category
   // sport, clears a now-invalid category the moment Sport changes (never

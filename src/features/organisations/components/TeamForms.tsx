@@ -6,16 +6,18 @@ import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { ActionForm, SubmitButton } from "@/components/workspace/ActionForm";
 import { Dialog } from "@/components/workspace/Dialog";
-import { SPORT_OPTIONS } from "@/lib/sports/catalog";
+import { withSavedSport } from "@/lib/sports/catalog";
+import { useSports } from "@/lib/sports/SportsProvider";
 import { archiveTeamAction, inviteAthleteAction, saveTeamAction, setCoachAction, setTeamAthleteAction } from "../actions";
 import { useModuleText } from "./use-module-text";
 
 export interface TeamValues { id: string; name: string; sport: string; age_group: string | null; description: string | null; is_public: boolean }
 
 export function TeamDialog({ orgId, orgSlug, team }: { orgId: string; orgSlug: string; team?: TeamValues }) {
+  const { options: sportOptions } = useSports();
   const t = useModuleText();
   // A sport saved before the catalogue changed stays selectable.
-  const sports = team && !SPORT_OPTIONS.some((option) => option.value === team.sport) ? [{ value: team.sport, label: team.sport }, ...SPORT_OPTIONS] : SPORT_OPTIONS;
+  const sports = withSavedSport(sportOptions, team?.sport);
   return (
     <Dialog
       triggerVariant={team ? "secondary" : "primary"}

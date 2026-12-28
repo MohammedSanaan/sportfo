@@ -4,13 +4,11 @@ export function sportSlug(sport: string): string {
   return sport.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
-const BY_SLUG = new Map(SPORTS_CATALOG.map((entry) => [sportSlug(entry.sport), entry]));
-
-export function findSport(slug: string): SportCatalogEntry | undefined {
-  return BY_SLUG.get(slug);
+export function findSport(slug: string, catalog = SPORTS_CATALOG): SportCatalogEntry | undefined {
+  return catalog.find((entry) => sportSlug(entry.sport) === slug);
 }
 
-// Events and formats commonly entered within a sport. Sports missing here
+// Used only when the administrators' list can't be read. Events and formats commonly entered within a sport. Sports missing here
 // simply show no disciplines rather than a guess.
 const DISCIPLINES: Record<string, string[]> = {
   "Archery": ["Recurve", "Compound", "Indian round"],
@@ -50,21 +48,21 @@ export interface SportDetails extends SportCatalogEntry {
 
 const family = (sport: string) => (sport.includes(" – ") ? sport.split(" – ")[0] : null);
 
-export function sportDetails(entry: SportCatalogEntry): SportDetails {
+export function sportDetails(entry: SportCatalogEntry, catalog = SPORTS_CATALOG, disciplines: Record<string, string[]> = DISCIPLINES): SportDetails {
   const own = family(entry.sport);
-  const relatives = SPORTS_CATALOG.filter((other) => other.sport !== entry.sport);
+  const relatives = catalog.filter((other) => other.sport !== entry.sport);
   const sameFamily = own ? relatives.filter((other) => family(other.sport) === own) : [];
   const related = sameFamily.length > 0 ? sameFamily : relatives.filter((other) => other.categories.some((category) => entry.categories.includes(category)));
-  return { ...entry, disciplines: DISCIPLINES[entry.sport] ?? [], related: related.slice(0, 24) };
+  return { ...entry, disciplines: disciplines[entry.sport] ?? [], related: related.slice(0, 24) };
 }
 
 /** Matches a sport's own name or one of its disciplines. */
-export function searchSports(query: string, category: string): SportCatalogEntry[] {
+export function searchSports(query: string, category: string, catalog = SPORTS_CATALOG, disciplines: Record<string, string[]> = DISCIPLINES): SportCatalogEntry[] {
   const needle = query.trim().toLowerCase();
-  return SPORTS_CATALOG.filter((entry) =>
+  return catalog.filter((entry) =>
     entry.sport !== "Others"
-    && (!category || (entry.categories as string[]).includes(category))
-    && (!needle || [entry.sport, ...(DISCIPLINES[entry.sport] ?? [])].some((name) => name.toLowerCase().includes(needle))));
+    && (!category || entry.categories.includes(category))
+    && (!needle || [entry.sport, ...(disciplines[entry.sport] ?? [])].some((name) => name.toLowerCase().includes(needle))));
 }
 
 export const UNKNOWN_DISCIPLINE_SPORTS = Object.keys(DISCIPLINES).filter((sport) => !CANONICAL_SPORTS.includes(sport));

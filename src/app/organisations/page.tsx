@@ -13,7 +13,7 @@ import { hrefWith, pageParam, param } from "@/features/directory/params";
 import { ORG_KINDS } from "@/features/organisations/validation";
 import { getServerTranslations } from "@/i18n/server";
 import { INDIA_STATES_AND_UTS } from "@/lib/locations/india-states";
-import { SPORT_OPTIONS } from "@/lib/sports/catalog";
+import { getSports } from "@/lib/sports/server";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -24,6 +24,7 @@ export const metadata: Metadata = {
 const PAGE_SIZE = 20;
 
 export default async function OrganisationsDirectoryPage({ searchParams }: PageProps<"/organisations">) {
+  const { options: sportOptions } = await getSports();
   const params = await searchParams;
   const filters = { q: param(params, "q"), kind: param(params, "kind"), sport: param(params, "sport"), state: param(params, "state"), verified: param(params, "verified") === "1" ? "1" : "" };
   const page = pageParam(params);
@@ -40,7 +41,7 @@ export default async function OrganisationsDirectoryPage({ searchParams }: PageP
         query={filters.q}
         selects={[
           { name: "kind", label: t("fields.kind"), any: t("directory.anyKind"), value: filters.kind, options: ORG_KINDS.map((value) => ({ value, label: t(`kinds.${value}`) })) },
-          { name: "sport", label: t("fields.sport"), any: t("directory.anySport"), value: filters.sport, options: SPORT_OPTIONS },
+          { name: "sport", label: t("fields.sport"), any: t("directory.anySport"), value: filters.sport, options: sportOptions },
           { name: "state", label: t("fields.state"), any: t("directory.anyState"), value: filters.state, options: INDIA_STATES_AND_UTS },
         ]}
         checkbox={{ name: "verified", label: t("directory.verifiedOnly"), checked: filters.verified === "1" }}

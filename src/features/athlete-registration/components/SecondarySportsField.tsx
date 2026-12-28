@@ -2,7 +2,8 @@
 
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { cn } from "@/lib/cn";
-import { SPORTS_GROUPED_FOR_BROWSING, type SportCatalogEntry } from "@/lib/sports/catalog";
+import type { SportCatalogEntry } from "@/lib/sports/catalog";
+import { useSports } from "@/lib/sports/SportsProvider";
 import { FieldShell } from "@/components/ui/FieldShell";
 import { rankedSearch } from "./SportCombobox";
 
@@ -41,8 +42,8 @@ interface SecondarySportsFieldProps {
   error?: string;
 }
 
-// A searchable multi-select over the exact same SPORTS_CATALOG/
-// SPORTS_GROUPED_FOR_BROWSING data SportCombobox (Primary Sport) already
+// A searchable multi-select over the exact same useSports()
+// list SportCombobox (Primary Sport) already
 // uses -- never a second, separately-maintained sports list. Selecting an
 // option adds it to `value` and keeps the menu open (unlike the
 // single-select combobox, which closes on pick); each selection also
@@ -60,6 +61,7 @@ export function SecondarySportsField({
   helperText,
   error,
 }: SecondarySportsFieldProps) {
+  const { catalog, groups } = useSports();
   const listboxId = `${id}-listbox`;
   const reactId = useId();
   const optionIdFor = (sport: string) => `${id}-option-${reactId}-${sport}`;
@@ -77,8 +79,8 @@ export function SecondarySportsField({
   const rows: Row[] = useMemo(() => {
     const source =
       query.trim().length > 0
-        ? rankedSearch(query).map((entry) => ({ kind: "option", entry }) as const)
-        : SPORTS_GROUPED_FOR_BROWSING.flatMap((group) => [
+        ? rankedSearch(catalog, query).map((entry) => ({ kind: "option", entry }) as const)
+        : groups.flatMap((group) => [
             { kind: "header", label: group.group } as const,
             ...group.sports.map((entry) => ({ kind: "option", entry }) as const),
           ]);
@@ -92,7 +94,7 @@ export function SecondarySportsField({
       return next?.kind === "option";
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, primarySport, value]);
+  }, [query, primarySport, value, catalog, groups]);
 
   const options = useMemo(
     () => rows.filter((row): row is { kind: "option"; entry: SportCatalogEntry } => row.kind === "option"),

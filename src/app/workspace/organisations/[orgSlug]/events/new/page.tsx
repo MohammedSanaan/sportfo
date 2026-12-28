@@ -6,7 +6,7 @@ import { getContactOptions } from "@/features/events/queries";
 import { requireOrg } from "@/features/organisations/get-org";
 import { getServerTranslations } from "@/i18n/server";
 import { INDIA_STATES_AND_UTS } from "@/lib/locations/india-states";
-import { SPORT_OPTIONS } from "@/lib/sports/catalog";
+import { getSports } from "@/lib/sports/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getServerTranslations();
@@ -14,6 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function NewEventPage({ params }: PageProps<"/workspace/organisations/[orgSlug]/events/new">) {
+  const { options: sportOptions } = await getSports();
   const { orgSlug } = await params;
   const { org, user } = await requireOrg(orgSlug, [...EVENT_ROLES]);
   const [{ t }, contacts] = await Promise.all([getServerTranslations(), getContactOptions(org.id)]);
@@ -24,7 +25,7 @@ export default async function NewEventPage({ params }: PageProps<"/workspace/org
         description={t("eventsModule.form.newDescription")}
         back={{ href: `/workspace/organisations/${org.slug}/events`, label: t("eventsModule.manage.back") }}
       />
-      <EventForm orgId={org.id} orgSlug={org.slug} sports={SPORT_OPTIONS} states={INDIA_STATES_AND_UTS} contacts={contacts} defaultContact={user.id} />
+      <EventForm orgId={org.id} orgSlug={org.slug} sports={sportOptions} states={INDIA_STATES_AND_UTS} contacts={contacts} defaultContact={user.id} />
     </div>
   );
 }

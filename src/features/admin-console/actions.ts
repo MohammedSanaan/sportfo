@@ -1,9 +1,10 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { getServerTranslations } from "@/i18n/server";
 import { actionError, list, optionalText, text, type ActionResult } from "@/lib/actions/result";
 import { indiaInputToIso, todayInIndia } from "@/lib/format-date";
+import { SPORTS_TAG } from "@/lib/sports/server";
 import { createClient } from "@/lib/supabase/server";
 import { dateParam, isUuid } from "./query";
 
@@ -128,6 +129,7 @@ export async function saveSportAction(_previous: ActionResult, form: FormData): 
   const { error } = await supabase.rpc("admin_save_sport", {
     p_name: name, p_categories: [...list(form, "categories"), ...(extra ? [extra] : [])], p_is_active: form.has("active"), p_id: isUuid(id) ? id : undefined,
   });
+  if (!error) updateTag(SPORTS_TAG);
   return finish("admin_save_sport", error, "taxonomy.sportSaved");
 }
 
@@ -137,6 +139,7 @@ export async function saveDisciplineAction(_previous: ActionResult, form: FormDa
   const id = text(form, "id");
   const supabase = await createClient();
   const { error } = await supabase.rpc("admin_save_discipline", { p_sport_id: text(form, "sportId"), p_name: name, p_is_active: form.has("active"), p_id: isUuid(id) ? id : undefined });
+  if (!error) updateTag(SPORTS_TAG);
   return finish("admin_save_discipline", error, "taxonomy.disciplineSaved");
 }
 

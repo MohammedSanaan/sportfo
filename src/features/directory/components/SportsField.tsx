@@ -5,7 +5,7 @@ import { X } from "lucide-react";
 import { buttonClass } from "@/components/workspace/button-class";
 import { FieldShell } from "@/components/ui/FieldShell";
 import { useTranslation } from "@/i18n/LocaleProvider";
-import { CANONICAL_SPORTS } from "@/lib/sports/catalog";
+import { useSports } from "@/lib/sports/SportsProvider";
 
 interface SportsFieldProps {
   label: string;
@@ -20,6 +20,7 @@ const EMPTY: string[] = [];
 
 /** Pick several sports: type to search the catalogue, then remove any with its own button. */
 export function SportsField({ label, helperText, defaultValue = EMPTY, max = 20, name = "sports" }: SportsFieldProps) {
+  const { catalog } = useSports();
   const { t } = useTranslation();
   const id = useId();
   const [sports, setSports] = useState(defaultValue);
@@ -30,7 +31,7 @@ export function SportsField({ label, helperText, defaultValue = EMPTY, max = 20,
   function add(value: string) {
     const typed = value.trim().toLowerCase();
     if (!typed) return;
-    const match = CANONICAL_SPORTS.find((sport) => sport.toLowerCase() === typed);
+    const match = catalog.find((entry) => entry.sport.toLowerCase() === typed)?.sport;
     if (!match) return setError(t("organisationsModule.sportsField.unknown"));
     setSports((current) => (current.includes(match) ? current : [...current, match]));
     setQuery("");
@@ -69,7 +70,7 @@ export function SportsField({ label, helperText, defaultValue = EMPTY, max = 20,
         </button>
       </div>
       <datalist id={`${id}-list`}>
-        {CANONICAL_SPORTS.filter((sport) => !sports.includes(sport)).map((sport) => <option key={sport} value={sport} />)}
+        {catalog.filter(({ sport }) => !sports.includes(sport)).map(({ sport }) => <option key={sport} value={sport} />)}
       </datalist>
       {sports.length > 0 && (
         <ul className="mt-1 flex flex-wrap gap-2">

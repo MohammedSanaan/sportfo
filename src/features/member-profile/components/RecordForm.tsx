@@ -6,7 +6,8 @@ import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { ActionForm, SubmitButton } from "@/components/workspace/ActionForm";
 import { useTranslation } from "@/i18n/LocaleProvider";
-import { SPORT_OPTIONS } from "@/lib/sports/catalog";
+import { withSavedSport } from "@/lib/sports/catalog";
+import { useSports } from "@/lib/sports/SportsProvider";
 import type { Database } from "@/types/supabase";
 import { saveRecordAction } from "../actions";
 import { RECORD_KINDS, RECORD_LEVELS } from "../validation";
@@ -15,6 +16,7 @@ import { Choice } from "./Choice";
 type SportingRecord = Database["public"]["Tables"]["sporting_records"]["Row"];
 
 export function RecordForm({ record, canShow }: { record?: SportingRecord; canShow: boolean }) {
+  const { options: sportOptions } = useSports();
   const { t } = useTranslation();
   const j = (key: string) => t(`profileModule.journey.${key}`);
   const [kind, setKind] = useState(record?.kind ?? "competition");
@@ -33,7 +35,7 @@ export function RecordForm({ record, canShow }: { record?: SportingRecord; canSh
           <div className="grid gap-5 sm:grid-cols-2">
             <Input id="organisation" name="organisation" maxLength={160} optional defaultValue={record?.organisation ?? ""} label={j("organisation")} />
             <Input id="location" name="location" maxLength={160} optional defaultValue={record?.location ?? ""} label={j("location")} />
-            <Select id="sport" name="sport" optional defaultValue={record?.sport ?? "none"} label={j("sport")} options={[none, ...SPORT_OPTIONS]} />
+            <Select id="sport" name="sport" optional defaultValue={record?.sport ?? "none"} label={j("sport")} options={[none, ...withSavedSport(sportOptions, record?.sport)]} />
             {kind !== "injury" && (
               <Select id="level" name="level" optional defaultValue={record?.level ?? "none"} label={j("level")}
                 options={[none, ...RECORD_LEVELS.map((value) => ({ value, label: t(`profileModule.levels.${value}`) }))]} />

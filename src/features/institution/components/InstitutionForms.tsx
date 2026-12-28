@@ -11,7 +11,7 @@ import { Panel } from "@/components/workspace/Panel";
 import { CodeCard } from "@/features/guardian/components/CodeCard";
 import { useTranslation } from "@/i18n/LocaleProvider";
 import { INDIA_STATES_AND_UTS } from "@/lib/locations/india-states";
-import { SPORT_OPTIONS } from "@/lib/sports/catalog";
+import { useSports } from "@/lib/sports/SportsProvider";
 import { archiveCohortAction, createClaimCodeAction, removeMemberAction, rollbackImportAction, saveCohortAction, saveMemberAction, setCohortStaffAction } from "../actions";
 import type { RosterMember } from "../queries";
 import { GENDERS, RELATIONSHIPS } from "../roster";
@@ -106,6 +106,7 @@ export function ClaimLinkForm({ memberId }: { memberId: string }) {
 }
 
 export function MemberForm({ orgSlug, cohorts, member, defaultCohort }: { orgSlug: string; cohorts: Array<{ value: string; label: string }>; member?: RosterMember; defaultCohort?: string }) {
+  const { options: sportOptions } = useSports();
   const { t } = useTranslation();
   const field = (name: keyof RosterMember & string, errors: Record<string, string>) => ({
     id: `member-${name}`, name, label: t(`institutionModule.form.${name}`), error: errors[name], defaultValue: (member?.[name] as string | null | undefined) ?? "",
@@ -127,7 +128,7 @@ export function MemberForm({ orgSlug, cohorts, member, defaultCohort }: { orgSlu
               <Input {...field("roll_number", errors)} maxLength={40} optional />
               <Select {...field("gender", errors)} optional placeholder={t("institutionModule.form.none")} options={GENDERS.map((value) => ({ value, label: t(`institutionModule.form.genders.${value}`) }))} />
               <Input {...field("sport", errors)} list="member-sports" maxLength={80} optional autoComplete="off" />
-              <datalist id="member-sports">{SPORT_OPTIONS.map((option) => <option key={option.value} value={option.value} />)}</datalist>
+              <datalist id="member-sports">{sportOptions.map((option) => <option key={option.value} value={option.value} />)}</datalist>
             </div>
           </Panel>
           <Panel title={t("institutionModule.form.contact")}>

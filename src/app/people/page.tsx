@@ -13,7 +13,7 @@ import { LISTABLE_ROLES, PEOPLE_KINDS, searchPeople } from "@/features/directory
 import { getServerTranslations } from "@/i18n/server";
 import { getAccess } from "@/lib/access/get-access";
 import { INDIA_STATES_AND_UTS } from "@/lib/locations/india-states";
-import { SPORT_OPTIONS } from "@/lib/sports/catalog";
+import { getSports } from "@/lib/sports/server";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -24,6 +24,7 @@ export const metadata: Metadata = {
 const PAGE_SIZE = 20;
 
 export default async function PeoplePage({ searchParams }: PageProps<"/people">) {
+  const { options: sportOptions } = await getSports();
   const params = await searchParams;
   const filters = { q: param(params, "q"), kind: param(params, "kind"), sport: param(params, "sport"), state: param(params, "state") };
   const page = pageParam(params);
@@ -46,7 +47,7 @@ export default async function PeoplePage({ searchParams }: PageProps<"/people">)
         query={filters.q}
         selects={[
           { name: "kind", label: t("fields.role"), any: t("people.anyKind"), value: filters.kind, options: PEOPLE_KINDS.map((value) => ({ value, label: t(`people.kinds.${value}`) })) },
-          { name: "sport", label: t("fields.sport"), any: t("directory.anySport"), value: filters.sport, options: SPORT_OPTIONS },
+          { name: "sport", label: t("fields.sport"), any: t("directory.anySport"), value: filters.sport, options: sportOptions },
           { name: "state", label: t("fields.state"), any: t("directory.anyState"), value: filters.state, options: INDIA_STATES_AND_UTS },
         ]}
       />

@@ -5,13 +5,14 @@ import { Select } from "@/components/ui/Select";
 import { buttonClass } from "@/components/workspace/button-class";
 import { getServerTranslations } from "@/i18n/server";
 import { INDIA_STATES_AND_UTS } from "@/lib/locations/india-states";
-import { SPORT_OPTIONS } from "@/lib/sports/catalog";
+import { getSports } from "@/lib/sports/server";
 import { AGE_GROUPS, CLOSING_DAYS, EXPERIENCE_YEARS, hasActiveFilters, hasExtraFilters, type PostingFilters } from "../filters";
 import { EMPLOYMENT_TYPES, MODES, OPPORTUNITY_TYPES, type PostingKind } from "../posting";
 import { CheckboxField } from "./CheckboxField";
 
 // A plain GET form: works before hydration, and every search has its own URL.
 export async function FiltersForm({ kind, filters, signedIn }: { kind: PostingKind; filters: PostingFilters; signedIn: boolean }) {
+  const { options: sportOptions } = await getSports();
   const { t } = await getServerTranslations();
   const f = (key: string) => t(`opportunitiesModule.filters.${key}`);
   const isJob = kind === "job";
@@ -32,7 +33,7 @@ export async function FiltersForm({ kind, filters, signedIn }: { kind: PostingKi
           <Select id="filter-type" name="type" label={f("type")} defaultValue={filters.type || "any"}
             options={[any(f("anyType")), ...OPPORTUNITY_TYPES.map((value) => ({ value, label: t(`opportunitiesModule.types.${value}`) }))]} />
         )}
-        <Select id="filter-sport" name="sport" label={f("sport")} defaultValue={filters.sport || "any"} options={[any(f("anySport")), ...SPORT_OPTIONS]} />
+        <Select id="filter-sport" name="sport" label={f("sport")} defaultValue={filters.sport || "any"} options={[any(f("anySport")), ...sportOptions]} />
         <div className="max-lg:col-span-2">
           <Select id="filter-state" name="state" label={f("state")} defaultValue={filters.state || "any"} options={[any(f("anyState")), ...INDIA_STATES_AND_UTS]} />
         </div>

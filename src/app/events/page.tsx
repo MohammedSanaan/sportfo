@@ -16,7 +16,7 @@ import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format-date";
 import { formatInr } from "@/lib/format-inr";
 import { INDIA_STATES_AND_UTS } from "@/lib/locations/india-states";
-import { SPORT_OPTIONS } from "@/lib/sports/catalog";
+import { getSports } from "@/lib/sports/server";
 import { getAuthUser } from "@/lib/supabase/auth-user";
 import { createClient } from "@/lib/supabase/server";
 
@@ -30,6 +30,7 @@ const isDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.i
 const chosen = (value: string) => (value && value !== "all" ? value : undefined);
 
 export default async function EventsPage({ searchParams }: PageProps<"/events">) {
+  const { options: sportOptions } = await getSports();
   const [{ t, locale }, params, user, supabase] = await Promise.all([getServerTranslations(), searchParams, getAuthUser(), createClient()]);
   const age = Number.parseInt(first(params.age), 10);
   const filters = {
@@ -69,7 +70,7 @@ export default async function EventsPage({ searchParams }: PageProps<"/events">)
         {filters.org && <input type="hidden" name="org" value={filters.org} />}
         <div className="grid gap-4 md:grid-cols-[2fr_1fr_1fr_auto] md:items-end">
           <Input id="q" name="q" type="search" defaultValue={filters.q} label={t("eventsModule.discover.keyword")} placeholder={t("eventsModule.discover.keywordPlaceholder")} />
-          <Select id="sport" name="sport" defaultValue={filters.sport ?? "all"} label={t("eventsModule.discover.sport")} options={[{ value: "all", label: t("eventsModule.discover.allSports") }, ...SPORT_OPTIONS]} />
+          <Select id="sport" name="sport" defaultValue={filters.sport ?? "all"} label={t("eventsModule.discover.sport")} options={[{ value: "all", label: t("eventsModule.discover.allSports") }, ...sportOptions]} />
           <Select id="state" name="state" defaultValue={filters.state ?? "all"} label={t("eventsModule.discover.state")} options={[{ value: "all", label: t("eventsModule.discover.allStates") }, ...INDIA_STATES_AND_UTS]} />
           <button type="submit" className={buttonClass("primary", "h-12")}>{t("eventsModule.discover.apply")}</button>
         </div>

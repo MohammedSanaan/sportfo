@@ -13,6 +13,8 @@ import { WelcomeToast } from "@/components/layout/WelcomeToast";
 import { SiteChrome } from "@/components/layout/SiteChrome";
 import { LocaleProvider } from "@/i18n/LocaleProvider";
 import { getServerLocale } from "@/i18n/server";
+import { SportsProvider } from "@/lib/sports/SportsProvider";
+import { getSportChanges } from "@/lib/sports/server";
 import "./globals.css";
 
 const inter = Inter({
@@ -69,7 +71,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   // separately in Header/Footer) and threaded down as a prop/initialLocale,
   // so every Server Component in the tree agrees with the client
   // LocaleProvider on first paint (no hydration mismatch).
-  const locale = await getServerLocale();
+  const [locale, sportChanges] = await Promise.all([getServerLocale(), getSportChanges()]);
 
   return (
     <html
@@ -79,6 +81,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col bg-surface-muted text-ink-900">
         <LocaleProvider initialLocale={locale}>
+          <SportsProvider changes={sportChanges}>
           <SiteChrome
             welcomeToast={<WelcomeToast />}
             header={<Header locale={locale} />}
@@ -86,6 +89,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           >
             {children}
           </SiteChrome>
+          </SportsProvider>
         </LocaleProvider>
       </body>
     </html>

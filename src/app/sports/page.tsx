@@ -8,7 +8,8 @@ import { DirectoryFilters } from "@/features/directory/components/DirectoryFilte
 import { param } from "@/features/directory/params";
 import { searchSports, sportSlug } from "@/features/directory/sports";
 import { getServerTranslations } from "@/i18n/server";
-import { CATEGORY_OPTIONS, SPORT_CATEGORIES } from "@/lib/sports/catalog";
+import { SPORT_CATEGORIES } from "@/lib/sports/catalog";
+import { getDisciplines, getSports } from "@/lib/sports/server";
 
 export const metadata: Metadata = {
   title: "Sports and disciplines | SportFo",
@@ -21,10 +22,12 @@ export default async function SportsPage({ searchParams }: PageProps<"/sports">)
   const category = param(params, "category");
   const { t: translate } = await getServerTranslations();
   const t = (key: string) => translate(`organisationsModule.${key}`);
-  const sports = searchSports(query, category);
+  const [{ catalog }, disciplines] = await Promise.all([getSports(), getDisciplines()]);
+  const sports = searchSports(query, category, catalog, disciplines ?? undefined);
+  const categories = [...new Set([...SPORT_CATEGORIES, ...catalog.flatMap((entry) => entry.categories)])].sort((a, b) => a.localeCompare(b));
   // A sport with two categories is listed under both, so it's found either way.
   const groups = [
-    ...SPORT_CATEGORIES.filter((name) => !category || name === category).map((name) => ({ name: name as string, sports: sports.filter((entry) => entry.categories.includes(name)) })),
+    ...categories.filter((name) => !category || name === category).map((name) => ({ name, sports: sports.filter((entry) => entry.categories.includes(name)) })),
     { name: t("sports.other"), sports: sports.filter((entry) => entry.categories.length === 0) },
   ].filter((group) => group.sports.length > 0);
 
@@ -35,7 +38,7 @@ export default async function SportsPage({ searchParams }: PageProps<"/sports">)
         path="/sports"
         searchLabel={t("sports.search")}
         query={query}
-        selects={[{ name: "category", label: t("sports.category"), any: t("sports.anyCategory"), value: category, options: CATEGORY_OPTIONS }]}
+        selects={[{ name: "category", label: t("sports.category"), any: t("sports.anyCategory"), value: category, options: categories.map((name) => ({ value: name, label: name })) }]}
       />
       {groups.length === 0 ? <EmptyState icon={Search} title={t("sports.none")} description={t("directory.noResultsHint")} /> : (
         <div className="flex flex-col divide-y divide-border-default">

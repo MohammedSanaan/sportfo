@@ -3,7 +3,7 @@ import type { Access } from "@/lib/access/get-access";
 export type NavIcon =
   | "home" | "profile" | "journey" | "goals" | "vault" | "verification" | "calendar" | "messages" | "notifications"
   | "network" | "opportunities" | "jobs" | "events" | "services" | "support" | "people" | "applications" | "guardian"
-  | "organisations" | "institution" | "talent" | "listings" | "settings" | "admin";
+  | "organisations" | "institution" | "talent" | "scouting" | "listings" | "settings" | "admin";
 
 export interface NavEntry { key: NavIcon; href: string }
 export interface NavGroup { key: "you" | "explore" | "manage" | "platform"; items: NavEntry[] }
@@ -28,6 +28,7 @@ export function buildNav(access: Access): NavGroup[] {
         { key: "home", href: "/workspace" },
         { key: "profile", href: "/workspace/profile" },
         ...when(isAthlete, { key: "journey", href: "/workspace/journey" }, { key: "goals", href: "/workspace/goals" }),
+        ...when(isAthlete || access.children > 0, { key: "scouting", href: "/workspace/talent/me" }),
         { key: "calendar", href: "/workspace/calendar" },
         { key: "messages", href: "/workspace/messages" },
         { key: "applications", href: "/workspace/applications" },
@@ -66,5 +67,7 @@ export function buildNav(access: Access): NavGroup[] {
 export function isActivePath(pathname: string, href: string): boolean {
   if (href === "/workspace") return pathname === "/workspace";
   if (href === "/admin/dashboard") return pathname.startsWith("/admin");
+  // An athlete's own scouting pages sit under the scouts' area.
+  if (href === "/workspace/talent" && pathname.startsWith("/workspace/talent/me")) return false;
   return pathname === href || pathname.startsWith(`${href}/`);
 }

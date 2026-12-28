@@ -5,13 +5,14 @@ import { Select } from "@/components/ui/Select";
 import { buttonClass } from "@/components/workspace/button-class";
 import { getServerTranslations } from "@/i18n/server";
 import { INDIA_STATES_AND_UTS } from "@/lib/locations/india-states";
-import { SPORT_OPTIONS } from "@/lib/sports/catalog";
+import { getSports } from "@/lib/sports/server";
 import { SERVICE_CATEGORIES, toOptions } from "../options";
 
 export interface ServiceFilterValues { q?: string; category?: string; sport?: string; state?: string; city?: string; mode?: string; verified?: string }
 
 /** A plain GET form, so results can be shared, bookmarked and refreshed. */
 export async function ServiceFilters({ values }: { values: ServiceFilterValues }) {
+  const { options: sportOptions } = await getSports();
   const { t } = await getServerTranslations();
   const active = Object.entries(values).filter(([key, value]) => key !== "q" && value).length;
   // "all" rather than "": the shared Select reserves "" for its placeholder.
@@ -33,7 +34,7 @@ export async function ServiceFilters({ values }: { values: ServiceFilterValues }
         </summary>
         <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Select id="category" name="category" label={t("servicesModule.form.category")} defaultValue={values.category ?? "all"} options={withAny(t("servicesModule.browse.anyCategory"), toOptions(t, "servicesModule.categories", SERVICE_CATEGORIES))} />
-          <Select id="sport" name="sport" label={t("servicesModule.browse.sport")} defaultValue={values.sport ?? "all"} options={withAny(t("servicesModule.browse.anySport"), SPORT_OPTIONS)} />
+          <Select id="sport" name="sport" label={t("servicesModule.browse.sport")} defaultValue={values.sport ?? "all"} options={withAny(t("servicesModule.browse.anySport"), sportOptions)} />
           <Select id="mode" name="mode" label={t("servicesModule.form.mode")} defaultValue={values.mode ?? "all"} options={withAny(t("servicesModule.browse.anyMode"), toOptions(t, "servicesModule.modes", ["in_person", "online"]))} />
           <Select id="state" name="state" label={t("servicesModule.form.state")} defaultValue={values.state ?? "all"} options={withAny(t("servicesModule.browse.anyState"), INDIA_STATES_AND_UTS)} />
           <Input id="city" name="city" label={t("servicesModule.form.city")} defaultValue={values.city} maxLength={100} />

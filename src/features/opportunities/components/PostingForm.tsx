@@ -9,7 +9,8 @@ import { ActionForm, SubmitButton } from "@/components/workspace/ActionForm";
 import { Panel } from "@/components/workspace/Panel";
 import { useTranslation } from "@/i18n/LocaleProvider";
 import { INDIA_STATES_AND_UTS } from "@/lib/locations/india-states";
-import { SPORT_OPTIONS } from "@/lib/sports/catalog";
+import { withSavedSport } from "@/lib/sports/catalog";
+import { useSports } from "@/lib/sports/SportsProvider";
 import { savePostingAction } from "../actions";
 import { DOCUMENT_CATEGORIES, EMPLOYMENT_TYPES, GENDERS, MODES, OPPORTUNITY_TYPES, SALARY_PERIODS, type PostingKind } from "../posting";
 import type { Posting } from "../queries";
@@ -18,6 +19,7 @@ import { CheckboxField } from "./CheckboxField";
 interface PostingFormProps { kind: PostingKind; orgId: string; orgSlug: string; canSubmit: boolean; today: string; posting?: Posting }
 
 export function PostingForm({ kind, orgId, orgSlug, canSubmit, today, posting }: PostingFormProps) {
+  const { options: sportOptions } = useSports();
   const { t } = useTranslation();
   const [mode, setMode] = useState(posting?.mode ?? "in_person");
   const [method, setMethod] = useState(posting?.method ?? "in_app");
@@ -50,7 +52,7 @@ export function PostingForm({ kind, orgId, orgSlug, canSubmit, today, posting }:
                   options={OPPORTUNITY_TYPES.map((value) => ({ value, label: t(`opportunitiesModule.types.${value}`) }))} />
               )}
               <Select id="sport" name="sport" label={f("sport")} defaultValue={posting?.sport ?? "any"} error={errors.sport}
-                options={[{ value: "any", label: f("sportAny") }, ...SPORT_OPTIONS]} />
+                options={[{ value: "any", label: f("sportAny") }, ...withSavedSport(sportOptions, posting?.sport)]} />
               <div className="sm:col-span-2">
                 <Textarea id="description" name="description" label={f("description")} helperText={j("descriptionHint")} rows={8} defaultValue={posting?.description ?? ""} maxLength={6000} error={errors.description} />
               </div>

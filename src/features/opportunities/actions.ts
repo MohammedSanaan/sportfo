@@ -5,7 +5,7 @@ import { getServerTranslations } from "@/i18n/server";
 import { actionError, list, optionalText, text, type ActionResult } from "@/lib/actions/result";
 import { todayInIndia } from "@/lib/format-date";
 import { INDIA_STATES_AND_UTS } from "@/lib/locations/india-states";
-import { CANONICAL_SPORTS } from "@/lib/sports/catalog";
+import { getSports } from "@/lib/sports/server";
 import { createClient } from "@/lib/supabase/server";
 import { getAuthUser } from "@/lib/supabase/auth-user";
 import { managePath, type PostingAction, type PostingKind } from "./posting";
@@ -27,7 +27,8 @@ export async function savePostingAction(_prev: ActionResult, form: FormData): Pr
   const orgSlug = text(form, "orgSlug");
   const isLive = text(form, "live") === "1";
   const submitting = text(form, "intent") === "submit";
-  const { data, errors } = parsePosting(form, { kind, complete: isLive || submitting, today: todayInIndia(), sports: CANONICAL_SPORTS, states: STATES });
+  const { known } = await getSports();
+  const { data, errors } = parsePosting(form, { kind, complete: isLive || submitting, today: todayInIndia(), sports: known, states: STATES });
   if (Object.keys(errors).length > 0) {
     return {
       ok: false,
@@ -92,7 +93,8 @@ export async function saveAlertsAction(_prev: ActionResult, form: FormData): Pro
   const { t } = await getServerTranslations();
   const user = await getAuthUser();
   if (!user) return { ok: false, message: t("workspace.signInToContinue") };
-  const sports = list(form, "sports").filter((sport) => CANONICAL_SPORTS.includes(sport));
+  const { known } = await getSports();
+  const sports = list(form, "sports").filter((sport) => known.includes(sport));
   if (sports.length > 10) return { ok: false, fieldErrors: { sports: t("opportunitiesModule.alerts.tooMany") } };
   const state = STATES.find((value) => value === text(form, "state")) ?? null;
   const opportunities = form.has("opportunities");

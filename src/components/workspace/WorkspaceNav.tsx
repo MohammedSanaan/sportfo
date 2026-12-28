@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BadgeCheck, Bell, BriefcaseBusiness, Building2, CalendarDays, CircleUserRound, FolderLock, Goal, GraduationCap, HandCoins, HeartHandshake,
-  House, ListChecks, Menu, MessageSquare, Newspaper, Route, Search, Settings, ShieldCheck, Sparkles, Stethoscope, Store, Trophy, UserSearch, X,
+  House, ListChecks, Menu, MessageSquare, Newspaper, Route, Search, Settings, ShieldCheck, Sparkles, Stethoscope, Store, Telescope, Trophy, UserSearch, X,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -16,7 +16,7 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   home: House, profile: CircleUserRound, journey: Route, goals: Goal, vault: FolderLock, verification: BadgeCheck, calendar: CalendarDays,
   messages: MessageSquare, notifications: Bell, network: Newspaper, opportunities: Sparkles, jobs: BriefcaseBusiness, events: Trophy,
   services: Stethoscope, support: HandCoins, people: Search, applications: ListChecks, guardian: HeartHandshake, organisations: Building2,
-  institution: GraduationCap, talent: UserSearch, listings: Store, settings: Settings, admin: ShieldCheck,
+  institution: GraduationCap, talent: UserSearch, scouting: Telescope, listings: Store, settings: Settings, admin: ShieldCheck,
 };
 
 function NavLink({ entry, onNavigate }: { entry: NavEntry; onNavigate?: () => void }) {

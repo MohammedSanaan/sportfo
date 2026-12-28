@@ -43,6 +43,7 @@ const workspace = {
     organisations: "Organisations",
     institution: "Onboarding",
     talent: "Talent",
+    scouting: "Scouting",
     listings: "My services",
     settings: "Settings",
     admin: "Admin console",

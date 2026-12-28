@@ -8,7 +8,7 @@ import { ActionForm, SubmitButton } from "@/components/workspace/ActionForm";
 import { Panel } from "@/components/workspace/Panel";
 import { useTranslation } from "@/i18n/LocaleProvider";
 import { INDIA_STATES_AND_UTS } from "@/lib/locations/india-states";
-import { SPORT_OPTIONS } from "@/lib/sports/catalog";
+import { useSports } from "@/lib/sports/SportsProvider";
 import type { Tables } from "@/types/supabase";
 import { saveServiceAction } from "../actions";
 import { AGE_GROUPS, DURATIONS, MODES, PRICE_UNITS, SERVICE_CATEGORIES, toOptions } from "../options";
@@ -19,6 +19,7 @@ import { CheckGroup, TagPicker } from "./Fields";
 interface ServiceFormProps { listing?: Tables<"service_listings">; availability?: AvailabilityRange[] }
 
 export function ServiceForm({ listing, availability = [] }: ServiceFormProps) {
+  const { options: sportOptions } = useSports();
   const { t } = useTranslation();
   const [mode, setMode] = useState(listing?.mode ?? "");
   const choose = t("servicesModule.form.choose");
@@ -32,7 +33,7 @@ export function ServiceForm({ listing, availability = [] }: ServiceFormProps) {
             <div className="grid gap-5 sm:grid-cols-2">
               <div className="sm:col-span-2"><Input id="title" name="title" maxLength={120} label={t("servicesModule.form.title")} helperText={t("servicesModule.form.titleHelp")} defaultValue={listing?.title} error={errors.title} /></div>
               <Select id="category" name="category" label={t("servicesModule.form.category")} placeholder={choose} defaultValue={listing?.category ?? ""} options={toOptions(t, "servicesModule.categories", SERVICE_CATEGORIES)} error={errors.category} />
-              <TagPicker name="sports" label={t("servicesModule.form.sports")} placeholder={t("servicesModule.form.sportsAdd")} helperText={t("servicesModule.form.sportsHelp")} options={SPORT_OPTIONS} defaultValues={listing?.sports} />
+              <TagPicker name="sports" label={t("servicesModule.form.sports")} placeholder={t("servicesModule.form.sportsAdd")} helperText={t("servicesModule.form.sportsHelp")} options={sportOptions} defaultValues={listing?.sports} />
               <div className="sm:col-span-2"><Textarea id="description" name="description" rows={5} maxLength={5000} label={t("servicesModule.form.description")} helperText={t("servicesModule.form.descriptionHelp")} defaultValue={listing?.description} error={errors.description} /></div>
               <div className="sm:col-span-2"><Textarea id="scope" name="scope" rows={3} maxLength={2000} label={t("servicesModule.form.scope")} helperText={t("servicesModule.form.scopeHelp")} defaultValue={listing?.scope} error={errors.scope} /></div>
               <div className="sm:col-span-2"><CheckGroup name="ageGroups" legend={t("servicesModule.form.ageGroups")} options={toOptions(t, "servicesModule.ageGroups", AGE_GROUPS)} defaultValues={listing?.age_groups ?? ["18_plus"]} helperText={t("servicesModule.form.ageGroupsHelp")} error={errors.ageGroups} /></div>

@@ -518,10 +518,11 @@ export const CATEGORY_OPTIONS: SelectOption[] = SPORT_CATEGORIES.map((category) 
 
 export interface SportCatalogEntry {
   sport: string;
-  categories: SportCategory[];
+  /** SPORT_CATEGORIES plus any an administrator has added. */
+  categories: string[];
   /** First resolved category, used only to pick a single browsing group for
    * a multi-category sport -- never used to decide the *stored* category. */
-  primaryCategory: SportCategory | "Uncategorized";
+  primaryCategory: string;
 }
 
 export const SPORTS_CATALOG: SportCatalogEntry[] = CANONICAL_SPORTS.map((sport) => {
@@ -534,7 +535,7 @@ export const SPORTS_CATALOG: SportCatalogEntry[] = CANONICAL_SPORTS.map((sport) 
 });
 
 export interface SportsCatalogGroup {
-  group: SportCategory | "Uncategorized";
+  group: string;
   sports: SportCatalogEntry[];
 }
 
@@ -542,16 +543,74 @@ export interface SportsCatalogGroup {
 // "browse without a search query" view. Group order follows SPORT_CATEGORIES
 // order, with unresolved sports collected in a trailing "Uncategorized"
 // group -- never distributed into a guessed category.
-export const SPORTS_GROUPED_FOR_BROWSING: SportsCatalogGroup[] = (() => {
-  const groups: SportsCatalogGroup[] = [...SPORT_CATEGORIES, "Uncategorized" as const].map(
-    (group) => ({ group, sports: [] as SportCatalogEntry[] }),
-  );
-  const byGroup = new Map(groups.map((g) => [g.group, g]));
-  for (const entry of SPORTS_CATALOG) {
-    byGroup.get(entry.primaryCategory)?.sports.push(entry);
+export function groupSports(catalog: SportCatalogEntry[]): SportsCatalogGroup[] {
+  const added = catalog.map((entry) => entry.primaryCategory).filter((name) => name !== "Uncategorized" && !(SPORT_CATEGORIES as readonly string[]).includes(name));
+  const names: string[] = [...SPORT_CATEGORIES, ...[...new Set(added)].sort(), "Uncategorized"];
+  return names
+    .map((group) => ({ group, sports: catalog.filter((entry) => entry.primaryCategory === group) }))
+    .filter((group) => group.sports.length > 0);
+}
+
+export const SPORTS_GROUPED_FOR_BROWSING: SportsCatalogGroup[] = groupSports(SPORTS_CATALOG);
+
+// ---------------------------------------------------------------------------
+// Administrators' edits. The list above is the starting point; what they add,
+// recategorise or switch off lives in the database (taxonomy_sports). Only
+// the differences travel to the browser, so an unedited list costs nothing.
+// ---------------------------------------------------------------------------
+
+export interface SportChanges {
+  /** Added sports, and listed ones whose categories changed. */
+  set: Array<{ sport: string; categories: string[] }>;
+  /** Switched off: no longer offered, but still valid on existing records. */
+  off: string[];
+}
+
+export interface Sports {
+  catalog: SportCatalogEntry[];
+  groups: SportsCatalogGroup[];
+  options: SelectOption[];
+  /** Offered or switched off; use it to validate, so old records still save. */
+  known: string[];
+  categoriesFor: (sport: string | null | undefined) => string[];
+}
+
+const sameItems = (a: string[], b: string[]) => a.length === b.length && a.every((item) => b.includes(item));
+
+export function sportChanges(rows: Array<{ name: string; categories: string[]; is_active: boolean }>): SportChanges {
+  const builtIn = new Map(SPORTS_CATALOG.map((entry) => [entry.sport, entry]));
+  const listed = new Set(rows.map((row) => row.name));
+  return {
+    set: rows
+      .filter((row) => row.is_active && !(builtIn.has(row.name) && sameItems(builtIn.get(row.name)!.categories, row.categories)))
+      .map((row) => ({ sport: row.name, categories: row.categories })),
+    // A built-in sport missing from the table was renamed there.
+    off: [...rows.filter((row) => !row.is_active).map((row) => row.name), ...CANONICAL_SPORTS.filter((sport) => !listed.has(sport))],
+  };
+}
+
+export function applySportChanges(changes: SportChanges | null): Sports {
+  const bySport = new Map(SPORTS_CATALOG.map((entry) => [entry.sport, entry]));
+  for (const { sport, categories } of changes?.set ?? []) {
+    bySport.set(sport, { sport, categories, primaryCategory: categories[0] ?? "Uncategorized" });
   }
-  return groups.filter((g) => g.sports.length > 0);
-})();
+  const known = new Set([...bySport.keys(), ...(changes?.off ?? [])]);
+  for (const sport of changes?.off ?? []) bySport.delete(sport);
+  const catalog = [...bySport.values()].sort((a, b) => a.sport.localeCompare(b.sport));
+  return {
+    catalog,
+    groups: groupSports(catalog),
+    options: catalog.map(({ sport }) => ({ value: sport, label: sport })),
+    known: [...known],
+    // Not filtered by "off", so an existing record keeps its category.
+    categoriesFor: (sport) => (sport ? (bySport.get(sport)?.categories ?? getCategoriesForSport(sport)) : []),
+  };
+}
+
+/** Adds a record's saved sport when it is no longer offered, so editing the record keeps it. */
+export function withSavedSport(options: SelectOption[], saved: string | null | undefined): SelectOption[] {
+  return !saved || options.some((option) => option.value === saved) ? options : [{ value: saved, label: saved }, ...options];
+}
 
 // ---------------------------------------------------------------------------
 // Audit utilities -- report every canonical sport, its resolved

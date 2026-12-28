@@ -8,7 +8,7 @@ import { ToastProvider } from "@/components/workspace/Toaster";
 import { getServerTranslations } from "@/i18n/server";
 import { formatDate, todayInIndia } from "@/lib/format-date";
 import { formatInr } from "@/lib/format-inr";
-import { CANONICAL_SPORTS } from "@/lib/sports/catalog";
+import { getSports } from "@/lib/sports/server";
 import { getAuthUser } from "@/lib/supabase/auth-user";
 import { createClient } from "@/lib/supabase/server";
 import { AGE_GROUPS, filtersToQuery, hasActiveFilters, PAGE_SIZE, parseFilters, type RawParams } from "../filters";
@@ -57,7 +57,8 @@ export async function DiscoveryPage({ kind, searchParams }: { kind: PostingKind;
   const total = Number(rows[0]?.total ?? 0);
   const filtered = hasActiveFilters(filters);
   const today = todayInIndia();
-  const suggestedSports = (profile?.sports ?? []).filter((sport) => CANONICAL_SPORTS.includes(sport)).slice(0, 10);
+  const { options: sportOptions } = await getSports();
+  const suggestedSports = (profile?.sports ?? []).filter((sport) => sportOptions.some((option) => option.value === sport)).slice(0, 10);
 
   return (
     <ToastProvider>

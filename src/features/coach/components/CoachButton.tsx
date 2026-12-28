@@ -34,7 +34,8 @@ interface CoachButtonProps {
 // already owns the close control.
 export function CoachButton({ isOpen, onClick, label, name }: CoachButtonProps) {
   const pathname = usePathname();
-  if (isOpen) return null;
+  // In a conversation it would cover the Send button.
+  if (isOpen || pathname.startsWith("/workspace/messages/")) return null;
   const hasTabBar = /^\/(dashboard|workspace|admin)(\/|$)/.test(pathname);
 
   return (

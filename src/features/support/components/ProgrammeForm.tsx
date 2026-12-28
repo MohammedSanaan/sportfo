@@ -8,7 +8,7 @@ import { CheckGroup, TagPicker } from "@/features/services/components/Fields";
 import { toOptions } from "@/features/services/options";
 import { useTranslation } from "@/i18n/LocaleProvider";
 import { INDIA_STATES_AND_UTS } from "@/lib/locations/india-states";
-import { SPORT_OPTIONS } from "@/lib/sports/catalog";
+import { useSports } from "@/lib/sports/SportsProvider";
 import type { Tables } from "@/types/supabase";
 import { saveProgrammeAction } from "../actions";
 import { NEED_CATEGORIES } from "../options";
@@ -16,6 +16,7 @@ import { NEED_CATEGORIES } from "../options";
 interface ProgrammeFormProps { orgId: string; orgSlug: string; today: string; programme?: Tables<"support_programmes"> }
 
 export function ProgrammeForm({ orgId, orgSlug, today, programme }: ProgrammeFormProps) {
+  const { options: sportOptions } = useSports();
   const { t } = useTranslation();
   const isLive = programme?.status === "published" || programme?.status === "closed";
   return (
@@ -34,7 +35,7 @@ export function ProgrammeForm({ orgId, orgSlug, today, programme }: ProgrammeFor
           </Panel>
           <Panel title={t("supportModule.form.who")} description={t("supportModule.form.whoHelp")}>
             <div className="grid items-start gap-5 sm:grid-cols-2">
-              <TagPicker name="sports" label={t("supportModule.form.sports")} placeholder={t("supportModule.form.addSport")} helperText={t("supportModule.form.anySport")} options={SPORT_OPTIONS} defaultValues={programme?.sports} />
+              <TagPicker name="sports" label={t("supportModule.form.sports")} placeholder={t("supportModule.form.addSport")} helperText={t("supportModule.form.anySport")} options={sportOptions} defaultValues={programme?.sports} />
               <TagPicker name="states" label={t("supportModule.form.states")} placeholder={t("supportModule.form.addState")} helperText={t("supportModule.form.anyState")} options={INDIA_STATES_AND_UTS} defaultValues={programme?.states} />
               <Input id="minAge" name="minAge" optional inputMode="numeric" maxLength={3} label={t("supportModule.form.minAge")} defaultValue={programme?.min_age ?? ""} error={errors.minAge} />
               <Input id="maxAge" name="maxAge" optional inputMode="numeric" maxLength={3} label={t("supportModule.form.maxAge")} defaultValue={programme?.max_age ?? ""} error={errors.maxAge} />

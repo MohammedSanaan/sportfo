@@ -11,19 +11,20 @@ import { hrefWith } from "@/features/directory/params";
 import { searchPeople } from "@/features/directory/people";
 import { findSport, sportDetails, sportSlug } from "@/features/directory/sports";
 import { getServerTranslations } from "@/i18n/server";
+import { getDisciplines, getSports } from "@/lib/sports/server";
 import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata({ params }: PageProps<"/sports/[slug]">): Promise<Metadata> {
-  const entry = findSport((await params).slug);
+  const entry = findSport((await params).slug, (await getSports()).catalog);
   return entry ? { title: `${entry.sport} | SportFo`, description: `Athletes, organisations, opportunities and events in ${entry.sport} on SportFo.` } : { title: "Sport not found | SportFo" };
 }
 
 const PREVIEW = 5;
 
 export default async function SportPage({ params }: PageProps<"/sports/[slug]">) {
-  const entry = findSport((await params).slug);
+  const entry = findSport((await params).slug, (await getSports()).catalog);
   if (!entry) notFound();
-  const { sport, categories, disciplines, related } = sportDetails(entry);
+  const { sport, categories, disciplines, related } = sportDetails(entry, (await getSports()).catalog, (await getDisciplines()) ?? undefined);
   const supabase = await createClient();
   const [people, organisations, { t: translate }] = await Promise.all([
     searchPeople(supabase, { sport }, 1, PREVIEW),

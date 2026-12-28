@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { createClient } from "@supabase/supabase-js";
 import { sportSlug } from "@/features/directory/sports";
 import { getSiteOrigin } from "@/lib/site";
-import { CANONICAL_SPORTS } from "@/lib/sports/catalog";
+import { getSports } from "@/lib/sports/server";
 import { getAllStorySlugs } from "@/lib/stories/data";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 import type { Database } from "@/types/supabase";
@@ -34,7 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const entry = (path: string, updatedAt?: string) => ({ url: `${origin}${path}`, ...(updatedAt && { lastModified: updatedAt }) });
   return [
     ...PAGES.map((path) => entry(path)),
-    ...CANONICAL_SPORTS.map((sport) => entry(`/sports/${sportSlug(sport)}`)),
+    ...(await getSports()).catalog.map(({ sport }) => entry(`/sports/${sportSlug(sport)}`)),
     ...getAllStorySlugs().map((slug) => entry(`/stories/${slug}`)),
     ...(organisations.data ?? []).map((row) => entry(`/organisations/${row.slug}`, row.updated_at)),
     ...(postings.data ?? []).map((row) => entry(`/${row.kind === "job" ? "jobs" : "opportunities"}/${row.slug}`, row.updated_at)),
