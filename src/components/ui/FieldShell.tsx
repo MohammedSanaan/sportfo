@@ -25,7 +25,7 @@ export function FieldShell({
       >
         <span className="min-w-0 break-words">{label}</span>
         {optional && (
-          <span className="shrink-0 text-xs font-normal text-ink-400">Optional</span>
+          <span className="shrink-0 text-xs font-normal text-ink-500">Optional</span>
         )}
       </label>
       {children}
@@ -34,7 +34,7 @@ export function FieldShell({
           {error}
         </p>
       ) : (
-        helperText && <p className="text-xs text-ink-400">{helperText}</p>
+        helperText && <p className="text-xs text-ink-500">{helperText}</p>
       )}
     </div>
   );

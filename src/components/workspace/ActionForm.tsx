@@ -30,23 +30,29 @@ export function ActionForm({ action, children, className, resetOnSuccess, onSucc
   const router = useRouter();
   const toast = useToast();
   const formRef = useRef<HTMLFormElement>(null);
-  const [result, submit, isPending] = useActionState<ActionResult, FormData>(action, null);
+  // Success is handled here, not in an effect: when the action's refresh
+  // removes this form from the page, its effects never run and the message
+  // and redirect would be lost.
+  const [result, submit, isPending] = useActionState<ActionResult, FormData>(async (previous, data) => {
+    const outcome = await action(previous, data);
+    if (outcome?.ok) {
+      if (outcome.message) toast(outcome.message);
+      if (resetOnSuccess) formRef.current?.reset();
+      onSuccess?.();
+      if (outcome.redirectTo) router.push(outcome.redirectTo);
+    }
+    return outcome;
+  }, null);
   const handled = useRef<ActionResult>(null);
 
   useEffect(() => {
     if (!result || handled.current === result) return;
     handled.current = result;
-    if (result.ok) {
-      if (result.message) toast(result.message);
-      if (resetOnSuccess) formRef.current?.reset();
-      onSuccess?.();
-      if (result.redirectTo) router.push(result.redirectTo);
-      return;
-    }
+    if (result.ok) return;
     const firstField = Object.keys(result.fieldErrors ?? {})[0];
     const field = firstField ? formRef.current?.elements.namedItem(firstField) : null;
     if (field instanceof HTMLElement) field.focus();
-  }, [result, resetOnSuccess, onSuccess, router, toast]);
+  }, [result]);
 
   const errors = result && !result.ok ? (result.fieldErrors ?? {}) : {};
   return (
@@ -54,7 +60,7 @@ export function ActionForm({ action, children, className, resetOnSuccess, onSucc
       ref={formRef}
       className={className}
       aria-busy={isPending}
-      // `action={submit}` keeps the form usable before hydration; onSubmit
+      // React replays `action` for a submit made before hydration; onSubmit
       // takes over afterwards so React doesn't reset the fields on failure.
       action={submit}
       onSubmit={(event) => {

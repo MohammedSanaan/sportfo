@@ -33,7 +33,7 @@ export function Dialog({ trigger, triggerVariant = "secondary", triggerClassName
         id={id}
         aria-labelledby={titleId}
         onClick={(event) => event.target === event.currentTarget && close()}
-        className="workspace-dialog m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-3xl bg-surface p-0 text-ink-900 shadow-2xl backdrop:bg-navy-950/50 sm:m-auto sm:max-w-lg sm:rounded-3xl"
+        className="workspace-dialog m-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-3xl bg-surface p-0 text-left text-ink-900 shadow-2xl backdrop:bg-navy-950/50 sm:m-auto sm:max-w-lg sm:rounded-3xl"
       >
         <div className="p-6 sm:p-7">
           <div className="mb-5 flex items-start justify-between gap-4">
