@@ -52,6 +52,7 @@ docs               guides
 
 - [Architecture](docs/ARCHITECTURE.md): how it fits together, and why this stack
 - [Runbook](docs/RUNBOOK.md): deploying, backups, incidents, moderation
+- [Requirements checklist](docs/PRD_TRACEABILITY.md): what is done, partly done and where
 - [Open decisions](docs/OPEN_DECISIONS.md): what still needs an owner
 - [Mobile app](mobile/README.md): building and releasing the shell
 

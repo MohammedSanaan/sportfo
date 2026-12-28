@@ -19,6 +19,14 @@ npm run dev
 
 `npx supabase db reset` rebuilds the local database from scratch. **Never run it with `--linked`**: that erases the hosted database.
 
+## Sample content
+
+```bash
+npm run demo
+```
+
+Adds events, jobs, services, posts and an application, submitted and approved by the test accounts below. Run it once after `supabase start` or `db reset`.
+
 ## Accounts
 
 All are fictional and use the password `sportfo-local`.

@@ -12,14 +12,13 @@ What the app does until someone decides, and who has to. The first ten come from
 | Moderation, appeals and complaints | Listings are reviewed before publishing. Members report and appeal. Urgent reports are overdue after 24 hours (a setting) | Product, Operations |
 | Fees and payment | Accounts are free. Listing fees are shown but not collected until a Razorpay link is set | Business, Product |
 | Recovery and availability targets | None agreed. The requirements suggest 99.5% a month | Engineering, Operations |
-| Final phase 1 scope | Every module can be reached. Settings has a switch for each | Product, stakeholders |
+| Final phase 1 scope | Every module can be reached. Only the community feed has an on/off switch in Settings | Product, stakeholders |
 | Talent assessment rules | Only people given the assessor role assess, against stated criteria. Juniors need a guardian's consent for scouting | Product, Sports governance |
 
 ## Also needed before launch
 
 | Decision | What the app does now | Who decides |
 |---|---|---|
-| **Upgrade Next.js** | 16.3.1 has published critical vulnerabilities, some in image optimisation. `npm audit` suggests 16.5.3. Upgrade and test before going live | Engineering |
 | Privacy, terms and safeguarding text | Clear drafts, marked as drafts. Company name, address, officers, governing law and response times are blank | Legal, Safeguarding |
 | How long data is kept | Nothing is removed on a schedule. Deletion requests go to support | Legal, Product |
 | Matching payments to records | A payment link can't tell the app who paid. Staff would match payments by hand; automatic confirmation needs the Razorpay API and its webhook | Business, Engineering |
