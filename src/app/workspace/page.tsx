@@ -97,6 +97,30 @@ export default async function WorkspaceHomePage() {
           )}
         </Panel>
 
+        <Panel
+          title={home.sport ? t("workspace.home.matchesTitle", { sport: home.sport }) : t("workspace.home.matchesTitleAny")}
+          action={<MoreLink href="/opportunities">{t("workspace.home.allOpportunities")}</MoreLink>}
+        >
+          {home.open.length === 0 ? (
+            <p className="text-sm leading-relaxed text-ink-500">{t("workspace.home.matchesEmpty")}</p>
+          ) : (
+            <ul className="divide-y divide-border-default">
+              {home.open.map((item) => (
+                <li key={item.id}>
+                  <Link href={`/opportunities/${item.slug}`} className={cn(ROW, "hover:bg-surface-muted")}>
+                    <span className="min-w-0">
+                      <span className="block font-medium break-words text-ink-900">{item.title}</span>
+                      <span className="mt-0.5 block text-sm text-ink-500">
+                        {[item.organisations?.name, item.city, item.deadline && t("workspace.home.closes", { date: formatDate(item.deadline, locale) })].filter(Boolean).join(", ")}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+
         {home.record && (
           <Panel title={t("workspace.home.recordTitle")} action={<MoreLink href="/workspace/journey">{t("workspace.home.openJourney")}</MoreLink>}>
             <p className="font-medium text-ink-900">{t("workspace.home.recordSummary", { achievements: home.record.achievements, verified: home.record.verified })}</p>

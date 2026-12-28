@@ -4,6 +4,7 @@ import type { Access } from "@/lib/access/get-access";
 import { loadAthleteDraft } from "@/lib/athlete/registration-draft";
 import { calculateProfileStrength } from "@/lib/athlete/profile-strength";
 import { getRegistrationCategoryByType } from "@/lib/registration/categories";
+import { todayInIndia } from "@/lib/format-date";
 import { getNextSteps } from "./next-steps";
 
 export async function getHomeData(supabase: SupabaseClient<Database>, userId: string, access: Access) {
@@ -29,9 +30,13 @@ export async function getHomeData(supabase: SupabaseClient<Database>, userId: st
   const draftCategory = getRegistrationCategoryByType(draftRows.data?.[0]?.registration_type ?? "");
   const draftHref = !draftCategory ? null : draftCategory.id === "athlete" ? "/athlete/register" : `/register/${draftCategory.slug}`;
 
+  const sport = draft?.sport?.primary_sport ?? null;
+  const open = await openOpportunities(supabase, sport);
+
   return {
+    open,
     name: draft?.profile.full_name ?? identity.data?.[0]?.display_name ?? null,
-    sport: draft?.sport?.primary_sport ?? null,
+    sport,
     record: draft && strength
       ? {
           percent: strength.percentage,
@@ -51,4 +56,18 @@ export async function getHomeData(supabase: SupabaseClient<Database>, userId: st
     calendar: calendar.data ?? [],
     updates: updates.data ?? [],
   };
+}
+
+// Newest listings still open, in the member's sport or open to any sport.
+async function openOpportunities(supabase: SupabaseClient<Database>, sport: string | null) {
+  let query = supabase
+    .from("postings")
+    .select("id, slug, title, city, state, deadline, organisations(name)")
+    .eq("kind", "opportunity")
+    .eq("status", "published")
+    .or(`deadline.is.null,deadline.gte.${todayInIndia()}`);
+  if (sport) query = query.or(`sport.is.null,sport.eq."${sport.replace(/["\\]/g, "")}"`);
+  const { data, error } = await query.order("published_at", { ascending: false }).limit(4);
+  if (error) console.error("workspace home opportunities failed:", error);
+  return data ?? [];
 }
